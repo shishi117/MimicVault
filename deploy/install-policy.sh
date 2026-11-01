@@ -44,8 +44,19 @@ if [[ -n "${1:-}" ]]; then
 else
   OS="$(uname -s)"
   case "$OS" in
-    Linux)  POLICIES_DIR="/etc/firefox/policies" ;;
-    Darwin) POLICIES_DIR="/Applications/Firefox Developer Edition.app/Contents/Resources/distribution" ;;
+    Linux)
+      POLICIES_DIR="/etc/firefox/policies"
+      ;;
+    Darwin)
+      FIREFOX_APP="$("$SCRIPT_DIR/find-firefox.sh" || true)"
+      if [[ -n "$FIREFOX_APP" ]]; then
+        POLICIES_DIR="$FIREFOX_APP/Contents/Resources/distribution"
+        echo "[OK] Firefox インストール先を自動検出: $FIREFOX_APP"
+      else
+        POLICIES_DIR="/Applications/Firefox Developer Edition.app/Contents/Resources/distribution"
+        echo "[WARN] Firefox インストール先を自動検出できませんでした。既定パスにフォールバックします。"
+      fi
+      ;;
     *) echo "[ERROR] 対応していない OS: $OS（第1引数で policies ディレクトリを指定してください）"; exit 1 ;;
   esac
   echo "[i] policies 配置先を自動選択: $POLICIES_DIR"

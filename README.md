@@ -91,9 +91,22 @@ git config core.hooksPath .githooks
 # scripts\install.bat を使用。詳細な手順は docs/初期設定手順.md 参照）
 scripts\firefox-policy-install.bat ["<Firefox>\distribution"]
 ```
+
+拡張機能のみでなく前提ツール導入や companion アプリも含めて一括で行う場合は、macOS / Linux では
+`./scripts/install.sh` を使用してください（詳細な手順は docs/初期設定手順.md 参照）。
+
 配置後 Firefox を再起動すると、`about:addons` に「企業ポリシーにより追加」として常駐します
 （`about:policies` で確認可能）。ポリシーの雛形は `deploy/policies.json`。
-アンインストールする場合は `scripts\uninstall.bat` を実行してください（companion のホスト登録も含めて削除）。
+
+アンインストールする場合は次を実行してください（companion のホスト登録も含めて削除）。
+
+```bash
+# macOS / Linux
+./scripts/uninstall.sh
+
+# Windows
+scripts\uninstall.bat
+```
 
 ## プライベートモード
 `webRequest` でメディアを検出する都合上、プライベートウィンドウでは拡張の許可が必要です。
