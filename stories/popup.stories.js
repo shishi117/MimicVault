@@ -52,6 +52,7 @@ export default {
   args: {
     latencyMs: 300,
     companionStatus: "connected",
+    pageTitle: "【公式】サンプルアニメ 第12話「はじまりの朝」本編ノーカット配信",
     items: ITEMS,
     mediaMeta: MEDIA_META,
     hlsVariants: HLS_VARIANTS,
@@ -79,6 +80,8 @@ export default {
 export const メディア一覧 = {};
 
 export const 検出なし = { args: { items: [] } };
+
+export const タイトル取得不可 = { args: { pageTitle: "" } };
 
 export const DASHトラック展開 = { play: clickInFrame(".media-item--dash") };
 

@@ -68,9 +68,11 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     }
 
+    // pageTitle: 一覧の行に出すタイトル（ファイル名と同じ getPageTitle を流用）
     case "GET_MEDIA_LIST": {
       const store = getStore(message.tabId);
-      sendResponse({ items: [...store.values()] });
+      getPageTitle(message.tabId)
+        .then(pageTitle => sendResponse({ items: [...store.values()], pageTitle }));
       return true;
     }
 

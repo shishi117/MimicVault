@@ -59,7 +59,20 @@
 /* 情報エリア */
 .media-info { flex: 1; min-width: 0; padding-top: 1px; }
 
-/* ドメイン（行の識別子） */
+/* タイトル（最大2行で省略） */
+.media-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;  /* 長い英数字の連続だけ途中で折り返す */
+}
+
+/* ドメイン（タイトルが無いときは行の識別子） */
 .media-domain {
   font-size: 13px;
   font-weight: 600;
@@ -67,6 +80,14 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* タイトルがあるときのドメインは補足として小さく */
+.media-title + .media-domain {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-sub);
 }
 
 /* メタ情報行 */

@@ -17,7 +17,7 @@
 
   const handlers = {
     GET_MY_TAB_ID:         () => ({ tabId: 1 }),
-    GET_MEDIA_LIST:        () => ({ items: s.items ?? [] }),
+    GET_MEDIA_LIST:        () => ({ items: s.items ?? [], pageTitle: s.pageTitle ?? "" }),
     GET_LIVE_SESSIONS:     () => ({ sessions: s.liveSessions ?? [] }),
     GET_MEDIA_META:        (m) => s.mediaMeta?.[m.url] ?? { ok: false },
     GET_COMPANION_STATUS:  () => ({ status: s.companionStatus ?? "disconnected" }),

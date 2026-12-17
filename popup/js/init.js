@@ -88,7 +88,8 @@ async function loadActiveTab() {
       type: "GET_MEDIA_LIST",
       tabId,
     });
-    allItems = res?.items ?? [];
+    allItems  = res?.items ?? [];
+    pageTitle = res?.pageTitle ?? "";
   } catch (_) {
     allItems = [];
   }
