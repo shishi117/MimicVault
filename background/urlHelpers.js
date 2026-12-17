@@ -5,6 +5,16 @@
 
 // ─── ダウンロード ヘルパー ────────────────────────────────────────────────────
 
+/** 画像の拡張子（動画を画像拡張子で偽装配信するサイトの判定に使う） */
+const IMAGE_EXT_RE = /^(jpe?g|png|gif|webp|bmp|avif)$/i;
+
+/** URL パス末尾の拡張子（無ければ ""） */
+function urlPathExt(url) {
+  try {
+    return new URL(url).pathname.match(/\.([a-z0-9]+)$/i)?.[1] ?? "";
+  } catch (_) { return ""; }
+}
+
 /**
  * URL からファイル名ステム（拡張子なし）を取り出す。
  * %title テンプレート展開の基礎値として使用する。
@@ -54,8 +64,9 @@ async function inferTitleStem(url, tabId) {
  */
 function inferExt(url, mimeHint) {
   // URL に既知の拡張子があればそれを使う
+  // ただし画像拡張子は偽装（中身は動画）の場合があるため採用せず MIME を優先する
   const m = url.match(/\.([a-z0-9]{2,5})(\?|#|$)/i);
-  if (m) return m[1].toLowerCase();
+  if (m && !IMAGE_EXT_RE.test(m[1])) return m[1].toLowerCase();
   // なければ MIME から補完
   return mimeToExt(mimeHint ?? "");
 }
@@ -84,3 +95,6 @@ function mimeToExt(mime) {
   }[m] ?? "";
 }
 
+if (typeof module !== "undefined") {
+  module.exports = { IMAGE_EXT_RE, urlPathExt, inferStem, inferExt, mimeToExt };
+}

@@ -93,7 +93,14 @@ function handleNetworkResponse(details) {
   const isMimeManifest = MANIFEST_MIME_RE.test(contentType);
   const isUrlMedia     = MEDIA_URL_RE.test(url);
 
-  if (!isMimeMedia && !isMimeManifest && !isUrlMedia && !isMss) return;
+  if (!isMimeMedia && !isMimeManifest && !isUrlMedia && !isMss) {
+    // octet-stream で画像拡張子/拡張子なしの URL は、先頭バイトで中身を確認する
+    if (OCTET_MIME_RE.test(contentType)) {
+      const ext = urlPathExt(url);
+      if (!ext || IMAGE_EXT_RE.test(ext)) sniffOctetStream(details, contentLength);
+    }
+    return;
+  }
 
   // "video/mp4; codecs=avc1.64001f" → "video/mp4" に正規化
   // MSS は addToStore で DASH 形式へ正規化されるため dash+xml 扱いにしておく
@@ -115,3 +122,65 @@ function handleNetworkResponse(details) {
   });
 }
 
+// ─── octet-stream の中身判定 ─────────────────────────────────────────────────
+
+const OCTET_MIME_RE = /^(application|binary)\/octet-stream/i;
+
+/** 判定済み URL（同じ URL を何度も取得しない） */
+// ponytail: 2000件で全クリアする単純な上限。問題になれば LRU にする。
+const _octetChecked = new Set();
+
+/**
+ * application/octet-stream の応答を Range で先頭 512 バイトだけ再取得し、
+ * マジックナンバー（sniffMediaMime）で動画/音声と確認できた場合のみストアに追加する。
+ * （<img> の画像は監視 type 外なので、ここに来るのは XHR/fetch 等で読まれたもの）
+ */
+async function sniffOctetStream(details, contentLength) {
+  const { url, tabId } = details;
+  const pageURL = details.documentUrl ?? "";
+  // HLS/DASH があるタブでは偽装 .jpg 等はそのセグメントなので個別に並べない
+  if (_hasManifest(tabId) || getStore(tabId).has(url) || _octetChecked.has(url)) return;
+  if (_octetChecked.size >= 2000) _octetChecked.clear();
+  _octetChecked.add(url);
+
+  let head;
+  try {
+    if (pageURL) pendingReferers.set(url, pageURL);
+    let res;
+    try {
+      res = await fetch(url, { headers: { Range: "bytes=0-511" } });
+    } finally {
+      pendingReferers.delete(url);
+    }
+    if (!res.ok || !res.body) return;
+    // Range 非対応で 200 全量が返っても全体を読まないよう、512 バイト集めたら打ち切る
+    const reader = res.body.getReader();
+    const buf = new Uint8Array(512);
+    let len = 0;
+    while (len < buf.length) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const n = Math.min(value.length, buf.length - len);
+      buf.set(value.subarray(0, n), len);
+      len += n;
+    }
+    reader.cancel().catch(() => {});
+    head = buf.subarray(0, len);
+  } catch (_) {
+    return; // 取得失敗時は検出しないだけ
+  }
+
+  const mimeHint = sniffMediaMime(head);
+  if (!mimeHint) return;
+
+  addToStore(tabId, {
+    url,
+    source:        "network",
+    tag:           resolveTag(mimeHint),
+    mimeHint,
+    contentLength: contentLength > 0 ? contentLength : null,
+    pageTitle:     "",
+    pageURL,
+    detectedAt:    Date.now(),
+  });
+}
