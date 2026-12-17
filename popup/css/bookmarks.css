@@ -1,25 +1,21 @@
 /* popup/css/bookmarks.css — MimicVault: ブックマーク一括DLパネル */
 
 .bookmark-panel {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
 }
 
 .bookmark-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
 }
 
-.bookmark-panel #bookmark-folder { flex: 1; }
-
-.bookmark-back-btn {
-  flex-shrink: 0;
-  font-size: 12px;
-  padding: 2px 6px;
-}
+.bookmark-panel #bookmark-folder { flex: 1; margin-left: 0; }
 
 .bookmark-selall {
   flex: 1;
@@ -33,7 +29,8 @@
 
 .bookmark-list {
   list-style: none;
-  max-height: 260px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -41,10 +38,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 4px;
-  border-bottom: 1px solid var(--border);
+  padding: 7px 6px;
+  border-radius: 8px;
   font-size: 12px;
 }
+
+.bookmark-item:hover { background: var(--bg-hover); }
 
 .bookmark-title {
   flex: 1;
@@ -53,20 +52,14 @@
   white-space: nowrap;
 }
 
-.bookmark-size {
-  font-size: 11px;
-  color: var(--text-sub);
-  white-space: nowrap;
-}
-
+.bookmark-size,
 .bookmark-status {
   font-size: 11px;
   color: var(--text-sub);
-  min-width: 40px;
-  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.bookmark-status.done   { color: #2e9e5b; }
-.bookmark-status.failed { color: #d1495b; }
-
-.settings-btn.active { color: var(--accent); }
+.bookmark-status { min-width: 40px; text-align: right; }
+.bookmark-status.done   { color: var(--success); }
+.bookmark-status.failed { color: var(--danger); }

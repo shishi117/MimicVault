@@ -45,7 +45,7 @@ function buildLiveRecordingBanner() {
     // 停止ボタン
     const stopBtn = document.createElement("button");
     stopBtn.className = "live-stop-btn";
-    stopBtn.textContent = "■ 停止";
+    stopBtn.textContent = "停止";
     stopBtn.addEventListener("click", () => stopLiveRecordingFromPopup(url));
 
     item.appendChild(dot);
@@ -89,9 +89,9 @@ function updateLiveRecordingButton(url) {
 /**
  * バリアント DL ボタンをライブ録画状態に応じて更新する。
  *
- * state === "recording" : 「■ 停止（xx seg）」— クリックで停止
- * state === "stopped"   : 「✓ 録画停止」
- * state === "ended"     : 「✓ 録画完了」（ストリーム側が終了）
+ * state === "recording" : 「停止（xx seg）」— クリックで停止
+ * state === "stopped"   : 「録画停止」
+ * state === "ended"     : 「録画完了」（ストリーム側が終了）
  *
  * @param {HTMLButtonElement} btn
  * @param {object}            lrs        - liveRecordingStates の値
@@ -108,7 +108,7 @@ function applyLiveRecordingButtonState(btn, lrs, variantUrl) {
   switch (lrs.state) {
     case "recording":
       btn.classList.add("dl-btn--live");
-      btn.textContent = `■ 停止 (${lrs.totalSegments}seg)`;
+      btn.textContent = `停止 (${lrs.totalSegments}seg)`;
       btn.title = "クリックして録画を停止";
       btn.onclick = (e) => {
         e.stopPropagation();
@@ -118,14 +118,14 @@ function applyLiveRecordingButtonState(btn, lrs, variantUrl) {
 
     case "stopped":
       btn.classList.add("dl-btn--complete");
-      btn.textContent = "✓ 録画停止";
+      btn.textContent = "録画停止";
       btn.disabled = true;
       showHlsTsNote(btn);
       break;
 
     case "ended":
       btn.classList.add("dl-btn--complete");
-      btn.textContent = `✓ 録画完了 (${lrs.chunkIndex}ch)`;
+      btn.textContent = `録画完了 (${lrs.chunkIndex}ch)`;
       btn.disabled = true;
       showHlsTsNote(btn);
       break;

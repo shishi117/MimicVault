@@ -187,7 +187,7 @@ function updateBookmarkRow(id, state, extra = {}) {
     detecting:   "検出中",
     downloading: extra.percent != null ? `${extra.percent}%` : "DL中",
     done:        "完了",
-    failed:      "✗",
+    failed:      "失敗",
   }[state] ?? state;
   status.textContent = label;
   status.classList.toggle("done",   state === "done");

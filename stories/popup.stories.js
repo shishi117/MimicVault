@@ -3,7 +3,7 @@
 // 各 args は Storybook の Controls パネルから編集できる。
 
 import html from "../popup/popup.html?raw";
-import { renderPage, clickInFrame } from "./renderPage.js";
+import { renderPage, clickInFrame, whenReady } from "./renderPage.js";
 
 // サムネイル代わりの単色画像
 const thumb = (hue) => "data:image/svg+xml," + encodeURIComponent(
@@ -48,7 +48,7 @@ const DASH_INFO = {
 
 export default {
   title: "Popup（サイドパネル）",
-  render: (args) => renderPage(html, "popup", args, { width: "380px", height: "640px" }),
+  render: (args, { globals }) => renderPage(html, "popup", args, { width: "380px", height: "640px", theme: globals.theme }),
   args: {
     latencyMs: 300,
     companionStatus: "connected",
@@ -93,3 +93,19 @@ export const ライブ録画中 = {
 export const Companion未接続 = { args: { companionStatus: "disconnected" } };
 
 export const ブックマーク一括DL = { play: clickInFrame("#bookmark-btn") };
+
+// ダウンロードボタンの各状態を並べて表示する（実際の状態反映関数をそのまま呼ぶ）
+export const ボタン状態 = {
+  play: whenReady(".media-item .dl-btn", (win) => {
+    const btns = [...win.document.querySelectorAll(".media-item > .dl-btn")];
+    const states = [
+      { state: "downloading", progress: 45 },
+      { state: "complete" },
+      { state: "error" },
+      { state: "downloading", progress: 0 },
+    ];
+    states.forEach((ds, i) => btns[i] && win.applyDownloadButtonState(btns[i], ds));
+    const variantBtn = win.document.querySelector(".hls-variant-item .dl-btn");
+    if (variantBtn) win.applyLiveRecordingButtonState(variantBtn, { state: "recording", totalSegments: 42 }, HLS_URL);
+  }),
+};

@@ -89,6 +89,7 @@ npm run storybook   # http://localhost:6006
 ```
 
 - `popup/`・`options/` の CSS/JS/HTML を保存すると自動で再読み込みされます。
+- 上部ツールバーの「配色」でライト / ダーク表示を切り替えられます。
 - 表示パターン（検出なし・ライブ録画中など）は `stories/*.stories.js` に追加します。
   ダミーデータは Storybook の Controls パネルからも編集できます。
 - `npm run build-storybook` で静的サイト（`storybook-static/`）を出力できます。

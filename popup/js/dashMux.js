@@ -58,7 +58,7 @@ function applyDashMuxButtonState(btn, mds) {
   btn.disabled = false;
 
   if (!mds) {
-    btn.textContent = "⊕ mux DL";
+    btn.textContent = "結合DL";
     return;
   }
 
@@ -75,14 +75,14 @@ function applyDashMuxButtonState(btn, mds) {
     case "complete":
       btn.classList.add("dl-btn--complete");
       btn.disabled = true;
-      btn.textContent = mds.muxed ? "✓ mux完了 (.mp4)" : "✓ 別ファイルDL完了";
+      btn.textContent = mds.muxed ? "結合完了 (.mp4)" : "別ファイルで完了";
       break;
     case "error":
       btn.classList.add("dl-btn--error");
-      btn.textContent = `✗ ${mds.error ?? "エラー"}`;
+      btn.textContent = mds.error ?? "エラー";
       break;
     default:
-      btn.textContent = "⊕ mux DL";
+      btn.textContent = "結合DL";
   }
 }
 
@@ -106,8 +106,8 @@ function showDashSeparateNote(btn, trackType) {
   const note = document.createElement("span");
   note.className   = "dash-dl-note";
   note.textContent = trackType === "video"
-    ? "⚠ 映像のみ（無音）— FFmpeg ステップで統合予定"
-    : "⚠ 音声のみ — FFmpeg ステップで統合予定";
+    ? "映像のみ（無音）— FFmpeg ステップで統合予定"
+    : "音声のみ — FFmpeg ステップで統合予定";
   btn.insertAdjacentElement("afterend", note);
 }
 

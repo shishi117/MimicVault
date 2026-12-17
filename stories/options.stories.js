@@ -6,7 +6,7 @@ import { renderPage } from "./renderPage.js";
 
 export default {
   title: "Options（設定ページ）",
-  render: (args) => renderPage(html, "options", args, { height: "900px" }),
+  render: (args, { globals }) => renderPage(html, "options", args, { height: "900px", theme: globals.theme }),
   args: { settings: {} },
 };
 

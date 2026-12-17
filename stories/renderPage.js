@@ -8,8 +8,10 @@ import mockSrc from "./browserMock.js?raw";
  * @param {string} html     - popup.html / options.html の中身
  * @param {string} dir      - "popup" | "options"。/ext/<dir>/ を相対パスの基準にする
  * @param {object} scenario - browserMock.js に渡す応答データ（ストーリーの args）
+ * theme: "os" | "light" | "dark"。ダーク配色の <link media="(prefers-color-scheme: dark)">
+ *        の media を "all"（常に適用）/ "not all"（適用しない）に書き換えて強制する。
  */
-export function renderPage(html, dir, scenario, { width = "100%", height = "600px" } = {}) {
+export function renderPage(html, dir, scenario, { width = "100%", height = "600px", theme = "os" } = {}) {
   // "<" をエスケープし、データ内の "</script>" でスクリプトが途切れないようにする
   const json = JSON.stringify(scenario).replace(/</g, "\\u003c");
   const head = `<base href="${new URL(`ext/${dir}/`, location.href)}">`
@@ -18,21 +20,26 @@ export function renderPage(html, dir, scenario, { width = "100%", height = "600p
   const iframe = document.createElement("iframe");
   iframe.title = dir;
   iframe.style.cssText = `width:${width};height:${height};border:1px solid #ccc;display:block;`;
+  const media = { light: "not all", dark: "all" }[theme];
+  if (media) html = html.replaceAll('media="(prefers-color-scheme: dark)"', `media="${media}"`);
   iframe.srcdoc = html.replace("<head>", "<head>" + head);
   return iframe;
 }
 
 /**
- * play 関数用: 偽 background の応答がすべて返り（＝再描画が済み）、要素が現れたらクリックする。
- * 読み込み途中でクリックすると、後続の再描画（loadMediaMeta → renderList）で操作結果が消えるため。
+ * play 関数用: 偽 background の応答がすべて返り（＝再描画が済み）、selector の要素が
+ * 現れたら fn(iframe の window) を呼ぶ。読み込み途中で操作すると、後続の再描画
+ * （loadMediaMeta → renderList）で操作結果が消えるため。
  * ponytail: 100ms 間隔ポーリング・最大5秒。応答遅延を大きくしたストーリーでは間に合わない。
  */
-export const clickInFrame = (selector) => async ({ canvasElement }) => {
+export const whenReady = (selector, fn) => async ({ canvasElement }) => {
   const iframe = canvasElement.querySelector("iframe");
   for (let i = 0; i < 50; i++) {
     await new Promise(r => setTimeout(r, 100));
     const win = iframe.contentWindow;
-    const el = win?.document.querySelector(selector);
-    if (el && win.__MV_PENDING__ === 0) return el.click();
+    if (win?.document.querySelector(selector) && win.__MV_PENDING__ === 0) return fn(win);
   }
 };
+
+/** play 関数用: 読み込み完了後に selector の要素をクリックする。 */
+export const clickInFrame = (selector) => whenReady(selector, (win) => win.document.querySelector(selector).click());

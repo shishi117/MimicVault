@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MimicVault</title>
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme-dark.css" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/toolbar.css">
   <link rel="stylesheet" href="css/states.css">
@@ -14,7 +15,6 @@
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/live.css">
   <link rel="stylesheet" href="css/dash.css">
-  <link rel="stylesheet" href="css/chip.css">
   <link rel="stylesheet" href="css/companion.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/bookmarks.css">
@@ -23,28 +23,24 @@
 
   <!-- ヘッダー -->
   <header class="header">
-    <span class="header-icon">🧰</span>
     <span class="header-title">MimicVault</span>
     <!-- companion 接続インジケータ（ステップ15）-->
     <button id="companion-indicator"
             class="companion-indicator companion-disconnected"
             title="Companion未接続 — クリックして再接続"
-            aria-label="FFmpeg companion 接続状態">⚡</button>
+            aria-label="FFmpeg companion 接続状態">FFmpeg</button>
     <!-- ブックマーク一括DLパネルの開閉 -->
     <button id="bookmark-btn"
             class="settings-btn"
-            title="ブックマーク一括ダウンロード"
-            aria-label="ブックマーク一括ダウンロード">🔖</button>
+            title="ブックマーク一括ダウンロード">ブックマーク</button>
     <!-- 設定ページへのリンク（ステップ18）-->
     <button id="settings-btn"
             class="settings-btn"
-            title="設定を開く"
-            aria-label="設定を開く">⚙</button>
+            title="設定を開く">設定</button>
     <!-- パネルを閉じる（ページに重ねて表示する固定幅パネル用） -->
     <button id="close-panel-btn"
             class="settings-btn"
-            title="パネルを閉じる"
-            aria-label="パネルを閉じる">✕</button>
+            title="パネルを閉じる">閉じる</button>
   </header>
 
   <!-- ブックマーク一括ダウンロードパネル（メディアリストと排他表示） -->
@@ -52,8 +48,7 @@
     <div class="bookmark-row">
       <button id="bookmark-back-btn"
               class="settings-btn bookmark-back-btn"
-              title="メディア一覧に戻る"
-              aria-label="メディア一覧に戻る">← 戻る</button>
+              title="メディア一覧に戻る">戻る</button>
       <select id="bookmark-folder" class="sort-select" aria-label="フォルダを選択"></select>
     </div>
     <div class="bookmark-row">
@@ -85,14 +80,12 @@
 
   <!-- 空状態 -->
   <div id="state-empty" class="state-message">
-    <div class="state-icon">◯</div>
     <p>このページでは動画が検出されませんでした</p>
     <p class="state-hint">動画を再生してから開き直してください</p>
   </div>
 
   <!-- フィルタ後に0件 -->
   <div id="state-no-match" class="state-message hidden">
-    <div class="state-icon">◯</div>
     <p>該当するメディアがありません</p>
   </div>
 
