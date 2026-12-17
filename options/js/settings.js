@@ -60,7 +60,7 @@ async function saveNow() {
   const settings = collectFromUI();
   try {
     await browser.storage.local.set({ [STORAGE_KEY]: settings });
-    showSaveStatus("✓ 保存しました");
+    showSaveStatus("保存しました");
   } catch (err) {
     console.error("[options] save failed:", err);
     showSaveStatus("保存に失敗しました", true);

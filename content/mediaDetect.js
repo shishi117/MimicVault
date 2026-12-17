@@ -134,9 +134,30 @@ function getPageHeading() {
   return text || document.title || "";
 }
 
+/**
+ * ページの代表画像の絶対 URL を返す（サムネイルを動画から作れなかったときの代わり。
+ * background/thumbnail.js）。og:image / twitter:image → video の poster の順。無ければ "".
+ */
+function getPageImage() {
+  const meta = document.querySelector(
+    'meta[property="og:image"], meta[name="og:image"], meta[name="twitter:image"], meta[property="twitter:image"]'
+  )?.content;
+  const poster = [...document.querySelectorAll("video[poster]")].map(v => v.poster).find(Boolean);
+  try {
+    const url = new URL(meta || poster || "", document.baseURI).href;
+    return /^(https?|data):/.test(url) && (meta || poster) ? url : "";
+  } catch (_) {
+    return "";
+  }
+}
+
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_PAGE_HEADING") {
     sendResponse(getPageHeading());
+    return true;
+  }
+  if (message.type === "GET_PAGE_IMAGE") {
+    sendResponse(getPageImage());
     return true;
   }
 });

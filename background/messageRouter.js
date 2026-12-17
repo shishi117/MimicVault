@@ -54,7 +54,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // ステップ18: ドメインブラック/ホワイトリストで除外
       if (isDomainFiltered(url)) break;
       // 汎用 MSE 断片はグループ収集に回す（MSE は主に fetch/XHR 経由で届く）
-      if (isSegmentUrl(url)) { recordSegment(tabId, url, pageURL ?? ""); break; }
+      if (isSegmentUrl(url, mimeHint ?? "")) { recordSegment(tabId, url, pageURL ?? ""); break; }
       addToStore(tabId, {
         url,
         source:        "blob",
@@ -68,9 +68,11 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     }
 
+    // pageTitle: 一覧の行に出すタイトル（ファイル名と同じ getPageTitle を流用）
     case "GET_MEDIA_LIST": {
       const store = getStore(message.tabId);
-      sendResponse({ items: [...store.values()] });
+      getPageTitle(message.tabId)
+        .then(pageTitle => sendResponse({ items: [...store.values()], pageTitle }));
       return true;
     }
 
@@ -148,16 +150,11 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return true;
     }
 
-    // content.js から届いたサムネイル dataURL をストアに保存
-    case "SET_THUMBNAIL": {
-      const { tabId, url, dataURL } = message;
-      const store = getStore(tabId);
-      const item  = store.get(url);
-      if (item) {
-        item.thumbnail = dataURL;
-        store.set(url, item);
-      }
-      sendResponse({ ok: true });
+    // パネルからのサムネイル要求（生成して item にキャッシュ。thumbnail.js）
+    case "CAPTURE_THUMBNAIL": {
+      captureThumbnail(message.tabId, message.url)
+        .then(dataURL => sendResponse(dataURL ? { ok: true, dataURL } : { ok: false }))
+        .catch(() => sendResponse({ ok: false }));
       return true;
     }
 

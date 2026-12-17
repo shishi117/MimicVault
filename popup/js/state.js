@@ -30,6 +30,7 @@ const elBookmarkEmpty      = document.getElementById("bookmark-empty");
 let allItems     = [];     // background から取得した全アイテム
 let activeFilter = "all";  // "all" | "video" | "audio"
 let currentTabId = null;   // サムネイルリクエストで使うタブ ID
+let pageTitle    = "";     // 行に表示するタイトル（動画見出し or タブタイトル。不明なら空）
 
 // ステップ18: 設定キャッシュ（hlsPreferred を HLS アコーディオン表示に反映するのに使用）
 let userSettings = { hlsPreferred: "highest", filenameTemplate: "%title", popupMinDurationSec: 10, popupMinSizeKB: 50 };

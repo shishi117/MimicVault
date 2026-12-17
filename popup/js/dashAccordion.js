@@ -87,7 +87,7 @@ async function toggleDashAccordion(li, item) {
 
     const muxLabel = document.createElement("span");
     muxLabel.className = "dash-mux-label";
-    muxLabel.textContent = "映像+音声を結合して保存:";
+    muxLabel.textContent = "映像+音声を結合して保存";
 
     const muxBtn = document.createElement("button");
     muxBtn.className = "dl-btn dash-mux-btn";
@@ -107,7 +107,7 @@ async function toggleDashAccordion(li, item) {
     // mux 注記（片方しかない場合）
     const note = document.createElement("div");
     note.className = "dash-mux-note";
-    note.textContent = "⚠ 映像・音声は別ファイルで保存されます";
+    note.textContent = "映像・音声は別ファイルで保存されます";
     panel.appendChild(note);
   }
 

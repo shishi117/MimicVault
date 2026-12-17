@@ -12,13 +12,8 @@ function toggleBookmarkPanel() {
   elBookmarkPanel.classList.toggle("hidden", !bookmarkPanelOpen);
   elBookmarkBtn.classList.toggle("active", bookmarkPanelOpen);
 
-  const mediaEls = [elToolbar, elList, elEmpty, elNoMatch];
-  if (bookmarkPanelOpen) {
-    mediaEls.forEach(el => el && el.classList.add("hidden"));
-    if (!bookmarkTreeLoaded) { bookmarkTreeLoaded = true; loadBookmarkFolders(); }
-  } else {
-    renderList(); // メディアビューの表示状態を復元
-  }
+  renderList(); // メディア側の表示/非表示は renderList が bookmarkPanelOpen を見て決める
+  if (bookmarkPanelOpen && !bookmarkTreeLoaded) { bookmarkTreeLoaded = true; loadBookmarkFolders(); }
 }
 
 // ─── 初期化（init.js から呼ばれる） ───────────────────────────────────────────
@@ -187,7 +182,7 @@ function updateBookmarkRow(id, state, extra = {}) {
     detecting:   "検出中",
     downloading: extra.percent != null ? `${extra.percent}%` : "DL中",
     done:        "完了",
-    failed:      "✗",
+    failed:      "失敗",
   }[state] ?? state;
   status.textContent = label;
   status.classList.toggle("done",   state === "done");

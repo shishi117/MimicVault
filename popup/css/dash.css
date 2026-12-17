@@ -1,128 +1,92 @@
-/* popup/css/dash.css — MimicVault: DASH アコーディオン */
+/* popup/css/dash.css — MimicVault: DASH トラック一覧（行クリックで開閉） */
 
-/* ─── DASH アコーディオン（ステップ11） ─────────────────── */
-
-/* .mpd アイテム — クリック可能を示す */
+/* .mpd の行 — クリックで開閉できることを右端の山形で示す */
 .media-item--dash {
   cursor: pointer;
-  position: relative;
+  padding-right: 26px;
 }
 
-/* 右端に展開インジケータ ▼ を追加 */
 .media-item--dash::after {
-  content: "▼";
-  font-size: 9px;
-  color: var(--text-sub);
-  opacity: .5;
+  content: "";
   position: absolute;
   right: 10px;
   top: 50%;
-  transform: translateY(-50%) rotate(0deg);
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-sub);
+  border-bottom: 1.5px solid var(--text-sub);
+  transform: translateY(-70%) rotate(45deg);
   transition: transform .15s;
 }
 
-.media-item--dash-open::after {
-  transform: translateY(-50%) rotate(180deg);
-}
+.media-item--dash-open::after { transform: translateY(-30%) rotate(225deg); }
+.media-item--dash-loading::after { opacity: .4; }
 
-.media-item--dash-loading::after {
-  content: "…";
-  opacity: .7;
-}
-
-/* ── パネルコンテナ ── */
+/* ── パネル（hls.css の画質一覧と同じ字下げ面） ── */
 .dash-panel {
-  background: var(--bg-hover);
-  border-bottom: 1px solid var(--border);
+  margin: 0 6px 6px 112px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
 }
 
 .dash-panel--error {
-  padding: 8px 16px;
+  padding: 6px 10px;
   font-size: 11px;
-  color: var(--text-sub);
-  font-style: italic;
+  color: var(--danger);
 }
 
-/* ── セクションヘッダ（映像トラック / 音声トラック） ── */
+/* 映像トラック / 音声トラック */
 .dash-section-header {
+  padding: 6px 8px 2px;
   font-size: 10px;
   font-weight: 700;
+  letter-spacing: .04em;
   color: var(--text-sub);
-  padding: 6px 14px 3px;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-  border-top: 1px solid var(--border);
 }
 
-.dash-section-header:first-child {
-  border-top: none;
-}
-
-/* ── トラックリスト ── */
-.dash-track-list {
-  list-style: none;
-}
+.dash-track-list { list-style: none; }
 
 .dash-track-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px 6px 28px;
-  border-bottom: 1px solid var(--border);
-  transition: background .1s;
+  padding: 4px 4px 4px 8px;
+  border-radius: 6px;
 }
 
-.dash-track-item:last-child { border-bottom: none; }
-.dash-track-item:hover { background: var(--border); }
+.dash-track-item:hover { background: var(--bg-hover); }
 
 /* 解像度 or 言語 */
 .dash-track-info {
+  min-width: 72px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text);
-  min-width: 72px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ビットレート */
 .dash-track-bandwidth {
+  flex: 1;
   font-size: 11px;
   color: var(--text-sub);
-  flex: 1;
 }
 
-/* コーデック識別子チップ */
+/* コーデック（avc1 / mp4a 等） */
 .dash-track-codec {
   font-size: 10px;
   color: var(--text-sub);
-  background: var(--border);
-  border-radius: 3px;
-  padding: 1px 5px;
-  white-space: nowrap;
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 1px 7px;
 }
 
-/* ── mux 注記 ── */
+/* 映像・音声が片方しかない場合の注記 */
 .dash-mux-note {
-  padding: 5px 14px 6px;
-  font-size: 10px;
-  color: #9a6200;
-  background: #fffbf0;
-  border-top: 1px solid var(--border);
+  margin: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--warning);
+  background: var(--warning-bg);
 }
-
-@media (prefers-color-scheme: dark) {
-  .dash-mux-note { background: #2a2000; color: #ffc840; border-color: var(--border); }
-}
-
-/* ─── DASH DL 完了注記（ステップ12） ────────────────────── */
-.dash-dl-note {
-  display: block;
-  margin-top: 3px;
-  font-size: 10px;
-  color: #9a6200;
-  line-height: 1.3;
-}
-
-@media (prefers-color-scheme: dark) {
-  .dash-dl-note { color: #ffc840; }
-}
-

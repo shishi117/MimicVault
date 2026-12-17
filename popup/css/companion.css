@@ -1,40 +1,36 @@
-/* popup/css/companion.css — MimicVault: Companion インジケータ */
-
-/* ─── Companion インジケータ（ステップ15/16） ──────────────────────────────── */
+/* popup/css/companion.css — MimicVault: Companion（FFmpeg）接続状態ピル */
 
 .companion-indicator {
-  margin-left: auto;
-  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
   background: none;
-  border: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-sub);
   cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
-  border-radius: 4px;
-  transition: opacity .2s, color .2s;
   flex-shrink: 0;
+  transition: background .12s, border-color .12s;
 }
 
-/* 未接続: グレーアウト */
-.companion-disconnected {
-  color: var(--text-sub, #888);
-  opacity: 0.45;
+.companion-indicator:hover { background: var(--bg-hover); }
+
+/* 状態ドット */
+.companion-indicator::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .5;
 }
 
-/* 接続済み: アクセントカラーで強調 */
-.companion-connected {
-  color: var(--accent, #5f4dbc);
-  opacity: 1;
-}
+.companion-connected { color: var(--success); border-color: var(--success-bg); background: var(--success-bg); }
+.companion-connected::before { opacity: 1; }
 
-/* エラー: 赤 */
-.companion-error {
-  color: #e05260;
-  opacity: 1;
-}
-
-.companion-indicator:hover {
-  opacity: 1;
-  background: var(--hover-bg, rgba(0,0,0,.06));
-}
-
+.companion-error { color: var(--danger); border-color: var(--danger-bg); background: var(--danger-bg); }
+.companion-error::before { opacity: 1; }

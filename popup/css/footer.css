@@ -1,29 +1,28 @@
-/* popup/css/footer.css — MimicVault: フッター */
+/* popup/css/footer.css — MimicVault: フッター（件数・クリア） */
 
-/* ─── フッター ─────────────────────────────────────────── */
 .footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 14px;
+  padding: 8px 12px;
   border-top: 1px solid var(--border);
 }
 
-#count-label { color: var(--text-sub); font-size: 11px; }
+#count-label {
+  color: var(--text-sub);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 
 .clear-btn {
   background: none;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 6px;
-  padding: 2px 10px;
-  font-size: 11px;
+  padding: 4px 10px;
+  font-size: 12px;
   color: var(--text-sub);
   cursor: pointer;
-  transition: border-color .12s, color .12s;
+  transition: background .12s, color .12s;
 }
 
-.clear-btn:hover { border-color: #e05050; color: #c0392b; }
-
-/* ユーティリティ */
-.hidden { display: none !important; }
-
+.clear-btn:hover { color: var(--danger); background: var(--danger-bg); }

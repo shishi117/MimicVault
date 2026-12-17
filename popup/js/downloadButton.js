@@ -112,7 +112,7 @@ function applyDownloadButtonState(btn, ds) {
 
   if (!ds) {
     // 未着手
-    btn.textContent = "↓ DL";
+    btn.textContent = "DL";
     return;
   }
 
@@ -123,17 +123,17 @@ function applyDownloadButtonState(btn, ds) {
       btn.disabled = true;
       break;
     case "complete":
-      btn.textContent = "✓ 完了";
+      btn.textContent = "完了";
       btn.classList.add("dl-btn--complete");
       btn.disabled = true;
       break;
     case "error":
     case "interrupted":
-      btn.textContent = "✗ 再試行";
+      btn.textContent = "再試行";
       btn.classList.add("dl-btn--error");
       break;
     default:
-      btn.textContent = "↓ DL";
+      btn.textContent = "DL";
   }
 }
 

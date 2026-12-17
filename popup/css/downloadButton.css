@@ -1,50 +1,57 @@
-/* popup/css/downloadButton.css — MimicVault: ダウンロードボタン */
+/* popup/css/downloadButton.css — MimicVault: ダウンロードボタン（全種別共通） */
 
-/* ─── ダウンロードボタン ────────────────────────────────── */
 .dl-btn {
   flex-shrink: 0;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text-sub);
-  font-size: 11px;
-  padding: 3px 8px;
-  cursor: pointer;
-  transition: border-color .12s, color .12s, background .12s;
-  white-space: nowrap;
-  margin-top: 1px;
-  min-width: 46px;
+  align-self: center;
+  min-width: 52px;
+  padding: 5px 14px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 600;
   text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
 }
 
-.dl-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
+.dl-btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* セグメント情報なし等で押せない */
+.dl-btn:disabled { cursor: default; opacity: .4; }
+
+.dl-btn--downloading,
+.dl-btn--downloading:disabled {
+  opacity: 1;
+  background: var(--warning-bg);
+  border-color: var(--warning-bg);
+  color: var(--warning);
 }
 
-.dl-btn--downloading {
-  border-color: #f0a500;
-  color: #a06800;
-  background: #fff8e6;
-}
-
-.dl-btn--complete {
-  border-color: #22a06b;
-  color: #22a06b;
-  background: #e8f7f1;
+.dl-btn--complete,
+.dl-btn--complete:disabled {
+  opacity: 1;
+  background: var(--success-bg);
+  border-color: var(--success-bg);
+  color: var(--success);
 }
 
 .dl-btn--error {
-  border-color: #c0392b;
-  color: #c0392b;
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
-.dl-btn--error:hover {
-  background: #fdf0ef;
-}
+.dl-btn--error:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); }
 
-@media (prefers-color-scheme: dark) {
-  .dl-btn--downloading { background: #3a2a00; border-color: #c08000; color: #ffc840; }
-  .dl-btn--complete    { background: #0a2e1e; border-color: #22a06b; color: #4dd9a0; }
+/* ダウンロード後の注記（.ts 形式・映像のみ 等）。ボタンの直後に挿入される */
+.hls-ts-note,
+.dash-dl-note {
+  flex-basis: 100%;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--warning);
 }
-

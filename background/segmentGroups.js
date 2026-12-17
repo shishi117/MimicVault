@@ -39,9 +39,14 @@ function _segDirname(url) {
   } catch (_) { return null; }
 }
 
-/** URL が fMP4 断片グループの対象か（メディア断片 or init 断片） */
-function isSegmentUrl(url) {
-  return MEDIA_SEG_RE.test(url) || INIT_SEG_RE.test(url);
+/**
+ * 断片グループの対象か（メディア断片 or init 断片）。
+ * URL の拡張子に加え、MIME が MPEG-TS なら拡張子を偽装した断片
+ * （例: video0.jpeg を video/MP2T で配信）も断片として扱う。
+ * MPEG-TS は単体ファイルとして配信されることがまず無く、HLS 断片とみなしてよい。
+ */
+function isSegmentUrl(url, mimeHint = "") {
+  return MEDIA_SEG_RE.test(url) || INIT_SEG_RE.test(url) || /mp2t/i.test(mimeHint);
 }
 
 /** タブに DASH/HLS マニフェスト item があるか（あれば断片はそちらが扱う） */
@@ -49,8 +54,7 @@ function _hasManifest(tabId) {
   const store = tabMediaStore[tabId];
   if (!store) return false;
   for (const it of store.values()) {
-    const m = it.mimeHint || "";
-    if (m.includes("dash+xml") || m.includes("mpegurl")) return true;
+    if (isHlsOrDashUrl(it.url, it.mimeHint)) return true;
   }
   return false;
 }

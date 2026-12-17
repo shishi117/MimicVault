@@ -36,7 +36,18 @@ function buildItem(item) {
   const info = document.createElement("div");
   info.className = "media-info";
 
-  // ドメイン（URL・ファイル名は非表示。ドメインが行の識別子）
+  // タイトル（ページの動画見出し or タブタイトル。ファイル名と同じ取得元）。
+  // ponytail: タイトルはタブ単位で1つなので、同じページの行はすべて同じタイトルになる。
+  // 行の区別はドメインとメタチップで行う。
+  let titleEl = null;
+  if (pageTitle) {
+    titleEl = document.createElement("div");
+    titleEl.className = "media-title";
+    titleEl.textContent = pageTitle;
+    titleEl.title = pageTitle;
+  }
+
+  // ドメイン（タイトルが無い場合はこれが行の識別子）
   const domain = extractDomain(item.url);
   const domainEl = document.createElement("div");
   domainEl.className = "media-domain";
@@ -72,6 +83,7 @@ function buildItem(item) {
     meta.appendChild(sizeChip);
   }
 
+  if (titleEl) info.appendChild(titleEl);
   info.appendChild(domainEl);
   info.appendChild(meta);
 
