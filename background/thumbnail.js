@@ -193,14 +193,17 @@ function toThumbDataURL(source, sw, sh) {
 }
 
 /**
- * URL を Referer 付きで取得してバイト列を返す。maxBytes 指定時は Range で先頭だけを
- * 要求し、配信元が Range 非対応で全量を返しても maxBytes で読むのをやめる。
+ * URL を Referer 付きで取得してバイト列を返す。maxBytes 指定時は Range で offset から
+ * maxBytes だけを要求し、配信元が Range 非対応で全量を返しても maxBytes で読むのをやめる。
+ * offset > 0 で Range 非対応（200）の場合は、別の位置のバイト列になるので例外にする。
  */
-async function fetchBytes(url, pageURL, maxBytes) {
+async function fetchBytes(url, pageURL, maxBytes, offset = 0) {
   if (pageURL) pendingReferers.set(url, pageURL);
   try {
-    const res = await fetch(url, maxBytes ? { headers: { Range: `bytes=0-${maxBytes - 1}` } } : undefined);
+    const res = await fetch(url, maxBytes
+      ? { headers: { Range: `bytes=${offset}-${offset + maxBytes - 1}` } } : undefined);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (offset > 0 && res.status !== 206) throw new Error("range_not_supported");
     if (!maxBytes || !res.body) return new Uint8Array(await res.arrayBuffer());
 
     const reader = res.body.getReader();

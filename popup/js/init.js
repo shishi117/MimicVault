@@ -112,17 +112,17 @@ async function loadActiveTab() {
 
   renderList();
   requestThumbnails(currentTabId);
-  loadMediaMeta();  // DASH/HLS の方式・長さ・結合後サイズを先読みして再描画
+  loadMediaMeta();  // DASH/HLS の方式・長さ・結合後サイズ、mp4 の長さを先読みして再描画
 }
 
 /**
- * 検出済みの DASH/HLS アイテムのメタ情報（方式・長さ・結合後サイズ）を
+ * 検出済みアイテムのメタ情報（DASH/HLS は方式・長さ・結合後サイズ、mp4 等は長さ）を
  * background に並列で問い合わせ、mediaMetaStore に格納してリストを再描画する。
- * 直接ファイル（mp4 等、ラベル「mp4分割」）は長さ不明のため対象外。
+ * 長さが分かると「最小再生時間」より短いもの（プレビュー動画等）は renderList で隠れる。
  * 既知の簡略化: 全件 settle 後に一括再描画（通常ページ内のストリームは1本程度）。
  */
 async function loadMediaMeta() {
-  const streams = allItems.filter(it => !it.isSegmentGroup && mediaMethodLabel(it) !== "mp4分割");
+  const streams = allItems.filter(it => !it.isSegmentGroup);
   if (streams.length === 0) return;
 
   await Promise.allSettled(streams.map(async (item) => {
