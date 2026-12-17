@@ -1,3 +1,5 @@
 node_modules/
 web-ext-artifacts/
 */*.exe
+storybook-static/
+*storybook.log

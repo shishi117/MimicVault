@@ -1,0 +1,95 @@
+// stories/popup.stories.js — サイドパネル（popup/popup.html）の表示パターン
+// 実 HTML/CSS/JS をそのまま使い、background からの応答だけをダミーデータで差し替える。
+// 各 args は Storybook の Controls パネルから編集できる。
+
+import html from "../popup/popup.html?raw";
+import { renderPage, clickInFrame } from "./renderPage.js";
+
+// サムネイル代わりの単色画像
+const thumb = (hue) => "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="hsl(${hue} 55% 45%)"/></svg>`);
+
+const HLS_URL  = "https://stream.example.net/movie/master.m3u8";
+const DASH_URL = "https://media.example.org/vod/manifest.mpd";
+
+const ITEMS = [
+  { url: "https://cdn.example.com/videos/sample.mp4", tag: "video", contentLength: 52_428_800, detectedAt: 4, thumbnail: thumb(200) },
+  { url: HLS_URL,  tag: "video", mimeHint: "application/vnd.apple.mpegurl", detectedAt: 3, thumbnail: thumb(20) },
+  { url: DASH_URL, tag: "video", mimeHint: "application/dash+xml", detectedAt: 2, thumbnail: thumb(120) },
+  { url: "https://audio.example.com/podcast/ep12.m4a", tag: "audio", contentLength: 4_200_000, detectedAt: 1 },
+  { url: "https://seg.example.jp/chunks/", tag: "video", isSegmentGroup: true, segmentCount: 128, groupKey: "g1", detectedAt: 0 },
+];
+
+const MEDIA_META = {
+  [HLS_URL]:  { ok: true, method: "HLS",      durationSec: 1834, sizeBytes: 812_000_000, estimated: true },
+  [DASH_URL]: { ok: true, method: "DASH/mux", durationSec: 600,  sizeBytes: 300_000_000, estimated: true },
+};
+
+const HLS_VARIANTS = {
+  ok: true,
+  variants: [
+    { resolution: "1920x1080", bandwidth: 5_000_000, url: "https://stream.example.net/movie/1080.m3u8" },
+    { resolution: "1280x720",  bandwidth: 2_800_000, url: "https://stream.example.net/movie/720.m3u8" },
+    { resolution: "854x480",   bandwidth: 1_200_000, url: "https://stream.example.net/movie/480.m3u8" },
+  ],
+};
+
+const DASH_INFO = {
+  ok: true,
+  mpdDuration: 600,
+  videoReps: [
+    { id: "v1", width: 1920, height: 1080, bandwidth: 4_500_000, codecs: "avc1.640028", segInfo: {} },
+    { id: "v2", width: 1280, height: 720,  bandwidth: 2_500_000, codecs: "avc1.4d401f", segInfo: {} },
+  ],
+  audioReps: [
+    { id: "a1", lang: "ja", bandwidth: 128_000, codecs: "mp4a.40.2", segInfo: {} },
+  ],
+};
+
+export default {
+  title: "Popup（サイドパネル）",
+  render: (args) => renderPage(html, "popup", args, { width: "380px", height: "640px" }),
+  args: {
+    latencyMs: 300,
+    companionStatus: "connected",
+    items: ITEMS,
+    mediaMeta: MEDIA_META,
+    hlsVariants: HLS_VARIANTS,
+    dashInfo: DASH_INFO,
+    liveSessions: [],
+    bookmarkFolders: [
+      { id: "f1", title: "ブックマークツールバー", depth: 0 },
+      { id: "f2", title: "動画", depth: 1 },
+    ],
+    bookmarkLinks: {
+      f1: [
+        { id: "b1", title: "サンプル動画ページ", url: "https://example.com/watch/1" },
+        { id: "b2", title: "ライブ配信アーカイブ", url: "https://example.com/watch/2" },
+      ],
+      f2: [],
+    },
+    settings: {},
+  },
+  argTypes: {
+    companionStatus: { control: "select", options: ["connected", "disconnected", "error", "disabled"] },
+    latencyMs: { control: { type: "number", min: 0, step: 100 }, description: "偽 background の応答遅延（ms）" },
+  },
+};
+
+export const メディア一覧 = {};
+
+export const 検出なし = { args: { items: [] } };
+
+export const DASHトラック展開 = { play: clickInFrame(".media-item--dash") };
+
+export const HLS画質取得エラー = { args: { hlsVariants: { ok: false, error: "http_403" } } };
+
+export const ライブ録画中 = {
+  args: {
+    liveSessions: [{ url: HLS_URL, state: "recording", totalSegments: 42, chunkIndex: 1, stem: "movie", filename: "movie_live.ts" }],
+  },
+};
+
+export const Companion未接続 = { args: { companionStatus: "disconnected" } };
+
+export const ブックマーク一括DL = { play: clickInFrame("#bookmark-btn") };
