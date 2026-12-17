@@ -150,16 +150,11 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return true;
     }
 
-    // content.js から届いたサムネイル dataURL をストアに保存
-    case "SET_THUMBNAIL": {
-      const { tabId, url, dataURL } = message;
-      const store = getStore(tabId);
-      const item  = store.get(url);
-      if (item) {
-        item.thumbnail = dataURL;
-        store.set(url, item);
-      }
-      sendResponse({ ok: true });
+    // パネルからのサムネイル要求（生成して item にキャッシュ。thumbnail.js）
+    case "CAPTURE_THUMBNAIL": {
+      captureThumbnail(message.tabId, message.url)
+        .then(dataURL => sendResponse(dataURL ? { ok: true, dataURL } : { ok: false }))
+        .catch(() => sendResponse({ ok: false }));
       return true;
     }
 

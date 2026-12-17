@@ -46,7 +46,6 @@
       "matches": ["<all_urls>"],
       "js": [
         "content/mediaDetect.js",
-        "content/thumbnail.js",
         "content/observe.js",
         "content/sidePanel.js"
       ],
@@ -91,6 +90,7 @@
       "background/companionHls.js",
       "background/downloadSegmentGroup.js",
       "background/mediaMeta.js",
+      "background/thumbnail.js",
       "background/bookmarkDownload.js",
       "background/downloaders.js",
       "background/messageRouter.js",

@@ -38,7 +38,6 @@
       onMessage: noopEvent,
       getURL: (p) => p,
     },
-    tabs: { sendMessage: () => reply({ ok: false }) },
     storage: {
       local: {
         get: (key) => reply(key in store ? { [key]: store[key] } : {}),

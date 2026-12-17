@@ -8,6 +8,7 @@ const handleConvert = require("./handleConvert");
 const handleMux = require("./handleMux");
 const handleRemux = require("./handleRemux");
 const handleConcatParts = require("./handleConcatParts");
+const handleThumbnail = require("./handleThumbnail");
 
 // ─── コマンドディスパッチャ ───────────────────────────────────────────────────
 
@@ -51,6 +52,11 @@ async function handleMessage(msg) {
     // ── concatParts: 分割DLパート(ディスク上の一時ファイル群) → 単純連結 ────
     case "concatParts":
       await handleConcatParts(msg);
+      break;
+
+    // ── thumbnail: 動画から1コマ切り出して JPEG で返す ─────────────────────
+    case "thumbnail":
+      await handleThumbnail(msg);
       break;
 
     default:
