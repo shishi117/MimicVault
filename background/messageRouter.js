@@ -74,7 +74,9 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 
     // 全タブの一覧。パネル（iframe）の送信元タブ（sender.tab）の分を先頭にする。
+    // あわせて、まだ調べていない他タブの動画を探しに行く（tabs.js の probeOtherTabs）。
     case "GET_MEDIA_LIST": {
+      probeOtherTabs(sender.tab?.id);
       listAllMedia(sender.tab?.id)
         .then(items => sendResponse({ items }));
       return true;
