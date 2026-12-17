@@ -94,6 +94,21 @@ export const Companion未接続 = { args: { companionStatus: "disconnected" } };
 
 export const ブックマーク一括DL = { play: clickInFrame("#bookmark-btn") };
 
+// 回帰チェック: 読み込み途中でブックマークパネルを開いても、後から届いた一覧の
+// 再描画（loadActiveTab / loadMediaMeta → renderList）でメディア側が重なって出ないこと。
+// 失敗すると play のエラーとして表示される。
+export const ブックマーク読み込み中に開く = {
+  args: { latencyMs: 400 },
+  play: async (ctx) => {
+    await whenReady("#bookmark-btn", (win) => win.document.getElementById("bookmark-btn").click(), false)(ctx);
+    await whenReady("#bookmark-list li", (win) => {
+      const shown = ["#toolbar", "#media-list", "#state-empty", "#state-no-match"]
+        .filter(sel => !win.document.querySelector(sel).classList.contains("hidden"));
+      if (shown.length) throw new Error(`ブックマーク表示中にメディア側が表示されている: ${shown.join(", ")}`);
+    })(ctx);
+  },
+};
+
 // ダウンロードボタンの各状態を並べて表示する（実際の状態反映関数をそのまま呼ぶ）
 export const ボタン状態 = {
   play: whenReady(".media-item .dl-btn", (win) => {

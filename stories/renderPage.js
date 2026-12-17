@@ -27,18 +27,20 @@ export function renderPage(html, dir, scenario, { width = "100%", height = "600p
 }
 
 /**
- * play 関数用: 偽 background の応答がすべて返り（＝再描画が済み）、selector の要素が
- * 現れたら fn(iframe の window) を呼ぶ。読み込み途中で操作すると、後続の再描画
- * （loadMediaMeta → renderList）で操作結果が消えるため。
- * ponytail: 100ms 間隔ポーリング・最大5秒。応答遅延を大きくしたストーリーでは間に合わない。
+ * play 関数用: selector の要素が現れたら fn(iframe の window) を呼ぶ。
+ * idle=true（既定）なら偽 background の応答がすべて返る（＝再描画が済む）まで待つ。
+ * 読み込み途中で操作すると、後続の再描画（loadMediaMeta → renderList）で操作結果が消えるため。
+ * 5秒以内に条件を満たさなければ例外にする（play の失敗として Storybook に表示される）。
+ * ponytail: 100ms 間隔ポーリング。応答遅延を大きくしたストーリーでは間に合わない。
  */
-export const whenReady = (selector, fn) => async ({ canvasElement }) => {
+export const whenReady = (selector, fn, idle = true) => async ({ canvasElement }) => {
   const iframe = canvasElement.querySelector("iframe");
   for (let i = 0; i < 50; i++) {
     await new Promise(r => setTimeout(r, 100));
     const win = iframe.contentWindow;
-    if (win?.document.querySelector(selector) && win.__MV_PENDING__ === 0) return fn(win);
+    if (win?.document.querySelector(selector) && (!idle || win.__MV_PENDING__ === 0)) return fn(win);
   }
+  throw new Error(`タイムアウト: ${selector}`);
 };
 
 /** play 関数用: 読み込み完了後に selector の要素をクリックする。 */

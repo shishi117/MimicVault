@@ -65,12 +65,16 @@ function renderList() {
   // 表示状態の制御
   const hasAny     = allItems.length > 0;
   const hasMatched = items.length > 0;
+  // ブックマークパネル表示中はメディア側を隠したままにする。一覧の取得・メタ情報の
+  // 先読み・新規検出通知による再描画は非同期に後から届くため、ここで抑えないと
+  // パネルの下にメディア一覧が重なって出る。パネルを閉じたときの renderList() で復元される。
+  const media = !bookmarkPanelOpen;
 
-  elEmpty.classList.toggle("hidden", hasAny);
-  elNoMatch.classList.toggle("hidden", !hasAny || hasMatched);
-  elList.classList.toggle("hidden", !hasMatched);
-  elToolbar.classList.toggle("hidden", !hasAny);
-  elClearBtn.classList.toggle("hidden", !hasAny);
+  elEmpty.classList.toggle("hidden", !media || hasAny);
+  elNoMatch.classList.toggle("hidden", !media || !hasAny || hasMatched);
+  elList.classList.toggle("hidden", !media || !hasMatched);
+  elToolbar.classList.toggle("hidden", !media || !hasAny);
+  elClearBtn.classList.toggle("hidden", !media || !hasAny);
 
   if (hasAny) {
     elCount.textContent = items.length === allItems.length
