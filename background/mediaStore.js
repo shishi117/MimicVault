@@ -27,6 +27,8 @@ function isPlainMediaItem(item) {
 }
 
 function addToStore(tabId, item) {
+  item.mimeHint = (item.mimeHint ?? "").toLowerCase();
+
   // MSS(.ism/Manifest) は dash+xml として扱い、既存 DASH 経路へ吸収する。
   // 実際の DASH URL 解決は fetchDashInfo が候補を試して行う（viaMss はラベル用）。
   if (isMssUrl(item.url, item.mimeHint)) {

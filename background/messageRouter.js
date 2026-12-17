@@ -54,7 +54,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // ステップ18: ドメインブラック/ホワイトリストで除外
       if (isDomainFiltered(url)) break;
       // 汎用 MSE 断片はグループ収集に回す（MSE は主に fetch/XHR 経由で届く）
-      if (isSegmentUrl(url)) { recordSegment(tabId, url, pageURL ?? ""); break; }
+      if (isSegmentUrl(url, mimeHint ?? "")) { recordSegment(tabId, url, pageURL ?? ""); break; }
       addToStore(tabId, {
         url,
         source:        "blob",
