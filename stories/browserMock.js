@@ -16,8 +16,9 @@
   const store = { ms_settings: s.settings ?? {} };
 
   const handlers = {
-    GET_MY_TAB_ID:         () => ({ tabId: 1 }),
-    GET_MEDIA_LIST:        () => ({ items: s.items ?? [], pageTitle: s.pageTitle ?? "" }),
+    // tabTitle 未指定の行にはストーリー共通の pageTitle を付ける（実機は background が付与）
+    GET_MEDIA_LIST:        () => ({ items: (s.items ?? []).map(it => ({ tabId: 1, tabTitle: s.pageTitle ?? "", ...it })) }),
+    GET_DL_STATES:         () => s.dlStates ?? [],
     GET_LIVE_SESSIONS:     () => ({ sessions: s.liveSessions ?? [] }),
     GET_MEDIA_META:        (m) => s.mediaMeta?.[m.url] ?? { ok: false },
     GET_COMPANION_STATUS:  () => ({ status: s.companionStatus ?? "disconnected" }),

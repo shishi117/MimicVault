@@ -19,6 +19,7 @@ async function downloadDashTrack({ rep, mpdUrl, mpdDuration, trackType, pageURL,
   let completed = 0;
 
   const sendProgress = (current, t) => {
+    setDlProgress("dash", `${mpdUrl}::${id}`, { current, total: t });
     browser.runtime.sendMessage({
       type:    "DASH_DOWNLOAD_PROGRESS",
       mpdUrl,

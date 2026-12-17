@@ -95,10 +95,26 @@ export const ライブ録画中 = {
 
 export const Companion未接続 = { args: { companionStatus: "disconnected" } };
 
+// 別タブの動画（行ごとに検出元タブのタイトル）と、他タブのパネルで始めたDLの状況を表示する
+export const 全タブとDL状況 = {
+  args: {
+    items: [
+      ...ITEMS,
+      { url: "https://other.example.com/clip.mp4", tag: "video", contentLength: 30_000_000, detectedAt: 5,
+        tabId: 2, tabTitle: "別タブで開いている動画ページ", thumbnail: thumb(300) },
+    ],
+    dlStates: [
+      { map: "download", key: "https://other.example.com/clip.mp4", value: { state: "downloading", progress: 62 } },
+      { map: "hls",      key: HLS_URL, value: { state: "fetching", current: 120, total: 300 } },
+      { map: "download", key: "https://cdn.example.com/videos/sample.mp4", value: { state: "complete" } },
+    ],
+  },
+};
+
 export const ブックマーク一括DL = { play: clickInFrame("#bookmark-btn") };
 
 // 回帰チェック: 読み込み途中でブックマークパネルを開いても、後から届いた一覧の
-// 再描画（loadActiveTab / loadMediaMeta → renderList）でメディア側が重なって出ないこと。
+// 再描画（loadMediaList / loadMediaMeta → renderList）でメディア側が重なって出ないこと。
 // 失敗すると play のエラーとして表示される。
 export const ブックマーク読み込み中に開く = {
   args: { latencyMs: 400 },

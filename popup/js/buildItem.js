@@ -16,6 +16,7 @@ function buildItem(item) {
   img.className = "thumb-img";
   img.alt = "";
   img.dataset.url = item.url;
+  img.dataset.tabId = item.tabId;
 
   if (item.thumbnail) {
     // background にキャッシュ済みのサムネイルがあればそのまま表示
@@ -36,15 +37,15 @@ function buildItem(item) {
   const info = document.createElement("div");
   info.className = "media-info";
 
-  // タイトル（ページの動画見出し or タブタイトル。ファイル名と同じ取得元）。
+  // タイトル（検出元タブの動画見出し or タブタイトル。ファイル名と同じ取得元）。
   // ponytail: タイトルはタブ単位で1つなので、同じページの行はすべて同じタイトルになる。
   // 行の区別はドメインとメタチップで行う。
   let titleEl = null;
-  if (pageTitle) {
+  if (item.tabTitle) {
     titleEl = document.createElement("div");
     titleEl.className = "media-title";
-    titleEl.textContent = pageTitle;
-    titleEl.title = pageTitle;
+    titleEl.textContent = item.tabTitle;
+    titleEl.title = item.tabTitle;
   }
 
   // ドメイン（タイトルが無い場合はこれが行の識別子）

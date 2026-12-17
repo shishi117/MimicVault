@@ -6,10 +6,8 @@
 // ─── メイン ───────────────────────────────────────────────────────────────────
 /**
  * このパネルは content script（content/sidePanel.js）がページごとに埋め込む
- * iframe の中身であり、1タブにつき1インスタンスが存在する。そのため
- * ポップアップ/サイドバー時代と違い「アクティブなタブ」を自分で探す必要はなく、
- * 自分が埋め込まれているタブ＝表示対象のタブで固定（ページを閉じたり
- * 再読み込みしたりすれば iframe ごと作り直される）。
+ * iframe の中身であり、1タブにつき1インスタンスが存在する。どのタブのパネルでも
+ * 開いている全タブの動画と、そのDL状況（background の dlStatusStore）を表示する。
  */
 async function init() {
   // イベント登録（一度だけでよいもの）
@@ -23,11 +21,18 @@ async function init() {
 
   elSort.addEventListener("change", renderList);
 
-  elClearBtn.addEventListener("click", async () => {
-    await browser.runtime.sendMessage({ type: "CLEAR_MEDIA_LIST", tabId: currentTabId });
-    allItems = [];
-    renderList();
+  elRefreshBtn.addEventListener("click", loadMediaList);
+
+  // 各タブのパネルは非表示の間に古くなる（新規検出の通知は検出元タブにしか届かない）ため、
+  // タブが表に出たら取り直す。iframe も親タブの表示状態を引き継ぐ。
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadMediaList();
   });
+
+  // 他タブのパネルで始めたDL・パネルを開き直す前から続いているDLの進捗を拾う。
+  // ponytail: 表示中のパネルが1秒ごとに全件問い合わせる単純ポーリング。
+  // DL件数が数百を超えて重くなるなら、進行中の有無で間隔を変える。
+  setInterval(() => { if (!document.hidden) syncDlStates(); }, 1000);
 
   // ステップ18: 設定ボタン → options ページを開く
   // パネル（iframe）は content script 注入の子フレームのため
@@ -61,38 +66,22 @@ async function init() {
   // ステップ18: 設定を先に読み込む（HLS 画質一覧表示時に使う）
   await loadUserSettings();
 
-  await loadActiveTab();
+  await loadMediaList();
 }
 
 /**
- * 自分が埋め込まれているタブの検出済みメディア一覧・ライブ録画状態を
- * 読み込んで表示する。
+ * 全タブの検出済みメディア一覧（DL済み・DL中で閉じたタブの分を含む）・
+ * DL状況・ライブ録画状態を読み込んで表示する。
  */
-async function loadActiveTab() {
-  // iframe 自身は browser.tabs.query({currentWindow:true}) 等の「現在の
-  // ウィンドウ／タブ」解決に乗らない（ページに埋め込まれた子フレームのため）
-  // ので、background にメッセージを送って sender.tab から自分のタブIDを
-  // 教えてもらう。
-  let tabId;
+async function loadMediaList() {
   try {
-    const res = await browser.runtime.sendMessage({ type: "GET_MY_TAB_ID" });
-    tabId = res?.tabId;
-  } catch (_) {
-    tabId = null;
-  }
-  if (tabId == null) return;
-  currentTabId = tabId;
-
-  try {
-    const res = await browser.runtime.sendMessage({
-      type: "GET_MEDIA_LIST",
-      tabId,
-    });
-    allItems  = res?.items ?? [];
-    pageTitle = res?.pageTitle ?? "";
+    // 送信元タブ（このパネルのタブ）の分が先頭に来る（background が sender.tab で判定）
+    const res = await browser.runtime.sendMessage({ type: "GET_MEDIA_LIST" });
+    allItems = res?.items ?? [];
   } catch (_) {
     allItems = [];
   }
+  await syncDlStates();
 
   // ── ステップ10: 進行中のライブセッションを復元してバナーに表示 ──────────────
   liveRecordingStates.clear();
@@ -111,7 +100,7 @@ async function loadActiveTab() {
   buildLiveRecordingBanner();
 
   renderList();
-  requestThumbnails(currentTabId);
+  requestThumbnails();
   loadMediaMeta();  // DASH/HLS の方式・長さ・結合後サイズ、mp4 の長さを先読みして再描画
 }
 

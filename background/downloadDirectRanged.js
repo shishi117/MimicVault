@@ -175,6 +175,7 @@ async function downloadDirectRangedInner(url, pageURL, outputName, knownTotalByt
     // ブロードキャストが content script 注入のパネル iframe に届かないことが
     // あるため、ポーリング問い合わせ用にも書いておく（constants.js 参照）。
     directDownloadProgressState.set(url, { current: cur, total: tot });
+    if (tot > 0) setDlProgress("download", url, { progress: Math.round((cur / tot) * 100) });
     browser.runtime.sendMessage({
       type: "DIRECT_DOWNLOAD_PROGRESS", url, current: cur, total: tot,
     }).catch(() => {});

@@ -37,7 +37,8 @@ async function startDashTrackDownload(item, rep, trackType, btn) {
       mpdDuration,
       trackType,
       pageURL:     item.pageURL ?? "",
-      tabId:       currentTabId, // ファイル名に動画タイトルを使うため
+      tabId:       item.tabId, // ファイル名に動画タイトルを使うため
+      item,                    // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
   } catch (err) {
     result = { ok: false, error: err.message };

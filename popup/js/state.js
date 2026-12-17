@@ -9,7 +9,7 @@ const elNoMatch  = document.getElementById("state-no-match");
 const elList     = document.getElementById("media-list");
 const elCount    = document.getElementById("count-label");
 const elToolbar  = document.getElementById("toolbar");
-const elClearBtn = document.getElementById("clear-btn");
+const elRefreshBtn = document.getElementById("refresh-btn");
 const elSort     = document.getElementById("sort-select");
 const elLiveBanner = document.getElementById("live-banner");
 const filterTabs = document.querySelectorAll(".filter-tab");
@@ -27,10 +27,10 @@ const elBookmarkList       = document.getElementById("bookmark-list");
 const elBookmarkEmpty      = document.getElementById("bookmark-empty");
 
 // ─── 状態 ─────────────────────────────────────────────────────────────────────
-let allItems     = [];     // background から取得した全アイテム
+// background から取得した全タブのアイテム。各 item は検出元のタブID（tabId）と
+// 行に表示するタイトル（tabTitle: 動画見出し or タブタイトル。不明なら空）を持つ。
+let allItems     = [];
 let activeFilter = "all";  // "all" | "video" | "audio"
-let currentTabId = null;   // サムネイルリクエストで使うタブ ID
-let pageTitle    = "";     // 行に表示するタイトル（動画見出し or タブタイトル。不明なら空）
 
 // ステップ18: 設定キャッシュ（hlsPreferred を HLS アコーディオン表示に反映するのに使用）
 let userSettings = { hlsPreferred: "highest", filenameTemplate: "%title", popupMinDurationSec: 10, popupMinSizeKB: 50 };
