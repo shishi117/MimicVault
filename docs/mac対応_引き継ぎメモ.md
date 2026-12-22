@@ -87,31 +87,13 @@ cmd.exe の文字化け回避のためで bash には不要なため、`scripts/
 
 ### 4.1 最優先: macOS 実機での動作確認
 
-クラウド環境は Linux のため Firefox を使った確認ができていない。Mac 実機で以下を確認する。
-
-1. 準備: `git checkout feature/mac-installer`、念のため `chmod +x scripts/*.sh deploy/*.sh`
-2. **インストール**: Node.js / Bun が未導入の Mac で `./scripts/install.sh` を実行
-   - Homebrew あり／なしそれぞれで、前提ツール導入の挙動が想定どおりか
-   - `companion/mimic-vault-bin` と `companion/ffmpeg` が生成されるか（ffmpeg.martin-riedl.de の取得が成功し、Apple Silicon では arm64 版になっているか: `file companion/ffmpeg`）
-   - policies.json の書き込みで `sudo` が必要になるか。必要な場合の案内がわかりやすいか
-3. **動作確認**: Firefox 再起動後
-   - `about:addons` に MimicVault が「企業ポリシーにより追加」として表示されるか（事前に `xpinstall.signatures.required=false`）
-   - 拡張ポップアップの companion インジケータ（⚡）が緑になるか
-   - HLS → MP4 変換が成功するか（テスト URL は `docs/その他.md`）
-   - `mimic-vault-bin` を消して `./scripts/companion-install.sh` を再実行し、script-mode フォールバックでも接続できるか
-4. **アンインストール**: `./scripts/uninstall.sh` を実行
-   - about:addons から MimicVault が消えるか（headless 強制削除が 12 秒で間に合うか）
-   - `~/Library/Application Support/Mozilla/NativeMessagingHosts/mimic_vault.json`・policies.json・`~/.mimicvault` が消えるか
-
-問題が出た場合の主な切り分け先:
-- Firefox が見つからない → `deploy/find-firefox.sh`（アプリ名の候補: `Firefox Developer Edition.app` / `Firefox.app` / `Firefox ESR.app`）
-- ffmpeg が取れない → `scripts/ffmpeg_deploy.sh` の `DOWNLOAD_URL`・展開後のファイル構成
-- ビルド失敗・起動しない → `scripts/companion-build.sh` のアーキ判定（`uname -m`）、Gatekeeper による実行ブロック
+クラウド環境は Linux のため Firefox を使った確認ができていない。
+手順・期待する結果・結果記録表は [mac実機確認手順.md](mac実機確認手順.md) にまとめてある。
 
 ### 4.2 その後
 
 - 実機確認で見つかった不具合の修正（修正は `feature/mac-installer` 上で継続）
-- 必要に応じて `companion/install.sh` の `grep -oP` 問題の修正、または旧スクリプトの扱い整理
+- `.app` 内への policies.json 配置の恒久対応（plist 方式への切り替え、Issue #35）
 - 動作確認が済んだら、依頼に応じて `main` への PR を作成
 - 必要になった場合のみ: universal バイナリ化、コード署名・公証、ffmpeg 配布元の見直し
 
