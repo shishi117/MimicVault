@@ -74,7 +74,6 @@ function renderList() {
   elNoMatch.classList.toggle("hidden", !media || !hasAny || hasMatched);
   elList.classList.toggle("hidden", !media || !hasMatched);
   elToolbar.classList.toggle("hidden", !media || !hasAny);
-  elClearBtn.classList.toggle("hidden", !media || !hasAny);
 
   if (hasAny) {
     elCount.textContent = items.length === allItems.length

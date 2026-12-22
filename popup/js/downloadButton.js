@@ -70,7 +70,8 @@ async function startDownload(item, btn) {
       mimeHint:      item.mimeHint ?? "",
       pageURL:       item.pageURL  ?? "",  // Referer として使う元ページ URL
       contentLength: item.contentLength ?? null, // 検出時に分かっていればRange分割に使う
-      tabId:         currentTabId, // ファイル名に動画タイトルを使うため
+      tabId:         item.tabId, // ファイル名に動画タイトルを使うため
+      item,                      // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
 
     if (res?.ok) {

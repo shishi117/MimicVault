@@ -18,8 +18,36 @@ window.addEventListener("message", (event) => {
   // 一致チェックは常に失敗し通知が握りつぶされていたため、代わりに送信元が
   // 親フレーム（このパネルを埋め込んだページ）かどうかで検証する。
   if (event.source !== window.parent) return;
-  if (event.data?.type === "MEDIA_LIST_UPDATED") loadActiveTab();
+  if (event.data?.type === "MEDIA_LIST_UPDATED") loadMediaList();
 });
+
+/** background の DL状況（dlStatusStore）の map 名 → このパネルの状態マップ */
+const DL_STATE_MAPS = {
+  download: [downloadStates,     (key) => updateDownloadButton(key)],
+  hls:      [hlsDownloadStates,  (key) => updateHlsDownloadButton(key)],
+  dash:     [dashDownloadStates, (key) => updateDashDownloadButton(key)],
+  mux:      [dashMuxStates,      (key) => updateDashMuxButton(key)],
+};
+
+/**
+ * 全タブ共有のDL状況を background から取り、このパネルの状態マップとボタンに反映する。
+ * 他タブのパネルで始めたDLや、パネルを開き直す前から続いているDLもここで表示される。
+ * 既存の状態オブジェクトは置き換えずに上書きする（進行中の start* 関数が同じ
+ * オブジェクトを参照し続けるため）。
+ */
+async function syncDlStates() {
+  let entries;
+  try {
+    entries = await browser.runtime.sendMessage({ type: "GET_DL_STATES" });
+  } catch (_) { return; }
+  for (const { map, key, value } of entries ?? []) {
+    const [states, update] = DL_STATE_MAPS[map] ?? [];
+    if (!states) continue;
+    const cur = states.get(key);
+    if (cur) Object.assign(cur, value); else states.set(key, value);
+    update(key);
+  }
+}
 
 if (browser.downloads?.onChanged) {
   browser.downloads.onChanged.addListener((delta) => {

@@ -23,6 +23,7 @@ async function downloadSegmentGroup({ groupKey, tabId }) {
   const trackUrl = "mvgroup:" + groupKey;
 
   const sendProgress = (cur, tot, phase) => {
+    if (tot > 0) setDlProgress("download", trackUrl, { progress: Math.round((cur / tot) * 100) });
     browser.runtime.sendMessage({
       type: "SEGMENT_GROUP_PROGRESS", url: trackUrl, current: cur, total: tot, phase,
     }).catch(() => {});

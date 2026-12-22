@@ -65,7 +65,8 @@ async function startHlsSegmentDownload(item, variantUrl, btn) {
       type:    "DOWNLOAD_HLS_SEGMENTS",
       url:     variantUrl,
       pageURL: item.pageURL ?? "",
-      tabId:   currentTabId,
+      tabId:   item.tabId,
+      item,    // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
   } catch (err) {
     result = { ok: false, error: err.message };
@@ -110,10 +111,10 @@ async function startHlsSegmentDownload(item, variantUrl, btn) {
  * HLS_DOWNLOAD_PROGRESS コールバックから呼ばれる。
  */
 function updateHlsDownloadButton(url) {
-  // バリアントボタンは hls-variants リスト内にある
-  const btn = document.querySelector(`.hls-variants .dl-btn[data-url="${CSS.escape(url)}"]`);
-  if (!btn) return;
-  applyHlsDownloadButtonState(btn, hlsDownloadStates.get(url));
+  // バリアントボタン（.hls-variants 内）と、m3u8 行そのものの DL ボタンの両方が対象
+  for (const btn of document.querySelectorAll(`.dl-btn[data-url="${CSS.escape(url)}"]`)) {
+    applyHlsDownloadButtonState(btn, hlsDownloadStates.get(url));
+  }
 }
 
 /**

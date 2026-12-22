@@ -9,10 +9,10 @@
  * リスト内の未取得アイテムを順番にキューへ積む。
  * background キャッシュ済み（img--loaded クラス付き）はスキップ。
  */
-function requestThumbnails(tabId) {
+function requestThumbnails() {
   const imgs = elList.querySelectorAll(".thumb-img:not(.thumb-img--loaded):not(.thumb-img--failed)");
   for (const img of imgs) {
-    enqueueThumb(img.dataset.url, tabId, img);
+    enqueueThumb(img.dataset.url, Number(img.dataset.tabId), img);
   }
 }
 

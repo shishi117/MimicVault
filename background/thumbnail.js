@@ -24,7 +24,8 @@ const FRAME_TIMEOUT_MS = 8000;
  * 作れなければ null。
  */
 async function captureThumbnail(tabId, url) {
-  const item = getStore(tabId).get(url);
+  // getStore だと閉じたタブ（DL済みで一覧に残る行）の空ストアを作ってしまう
+  const item = tabMediaStore[tabId]?.get(url);
   if (!item) return null;
   if (item.thumbnail) return item.thumbnail;
 
