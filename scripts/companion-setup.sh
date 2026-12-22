@@ -7,7 +7,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPANION_DIR="$SCRIPT_DIR/../companion"
 
-pkill -x firefox >/dev/null 2>&1 || true
+# 対象の Firefox だけを終了させる（通常版など別エディションは巻き込まない）
+FIREFOX_APP="$("$SCRIPT_DIR/../deploy/find-firefox.sh" || true)"
+if [[ -n "$FIREFOX_APP" ]]; then
+  pkill -f "$FIREFOX_APP/Contents/MacOS/firefox" >/dev/null 2>&1 || true
+fi
 
 rm -f "$COMPANION_DIR/mimic-vault-bin"
 

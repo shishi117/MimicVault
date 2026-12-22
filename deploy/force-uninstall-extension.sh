@@ -103,7 +103,14 @@ fi
 echo "[OK] 一時ポリシーを配置: $POLICY_FILE"
 
 echo "[INFO] 拡張機能を削除するため Firefox を一時的に終了します..."
-pkill -x firefox >/dev/null 2>&1 || true
+# macOS は対象の Firefox（実行ファイルのフルパス）だけを終了させ、別エディションの
+# Firefox（通常版など）は巻き込まない。Linux は /usr/bin/firefox がラッパーで
+# 実プロセスのパスと一致しないことが多いため、従来どおりプロセス名で終了させる。
+if [[ "$OS" == "Darwin" ]]; then
+  pkill -f "$FIREFOX_BIN" >/dev/null 2>&1 || true
+else
+  pkill -x firefox >/dev/null 2>&1 || true
+fi
 sleep 1
 
 echo "[INFO] Firefox をヘッドレスで起動し、ポリシーを適用させています..."
