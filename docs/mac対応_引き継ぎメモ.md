@@ -78,7 +78,7 @@ cmd.exe の文字化け回避のためで bash には不要なため、`scripts/
 | ffmpeg 同梱の効き方 | 同梱 ffmpeg はコンパイル済みバイナリの横（`process.execPath` 基準）か、script-mode では `app.js` の横を探す。PATH 上の ffmpeg は探さない（Firefox から起動されると PATH が最小限で当てにならないため） | 仕様どおり |
 | 配布時の Gatekeeper | 署名・公証なし。quarantine 属性の解除（`xattr -d com.apple.quarantine`）は案内のみ（`ffmpeg_deploy.sh` は取得した ffmpeg に対して自動実行） | 広く配布する場合は Apple Developer ID での署名・公証 |
 | `deploy/force-uninstall-extension.sh` | headless Firefox は固定 12 秒待って終了（Windows 版と同じ簡略化）。遅い環境では削除が間に合わない | 間に合わなければ about:addons から手動削除にフォールバック |
-| 管理者権限 | Windows のような自動昇格は行わない。`/Applications/*.app/Contents/Resources/distribution` に書けない場合は `install-policy.sh` がエラーで止まり、`sudo` での再実行が必要。アンインストール時も同様 | 実機で要確認（下記） |
+| `.app` 内への policies.json 配置 | Windows のような自動昇格は行わない。`/Applications/*.app/Contents/Resources/distribution` に書けない場合（権限不足 / macOS 13 以降のアプリ管理保護）はエラーで止まり、`deploy/policy-write-help.sh` が原因ごとの解決手順（`sudo chown` / アプリ管理の許可）を表示する。コード署名が崩れる・Firefox 更新で消える可能性も残る | 恒久対応は plist 方式への切り替え（Issue #35） |
 | script-mode の node | `companion/mimic-vault` は Firefox が渡す最小 PATH を Homebrew の既定場所（`/opt/homebrew/bin`, `/usr/local/bin`）で補う。nvm 等の node は見つからない | インストール時に node の絶対パスを埋め込む |
 
 ---

@@ -59,7 +59,14 @@ if [[ -f "$POLICY_FILE" ]]; then
   ORIGINAL_CONTENT="$(cat "$POLICY_FILE")"
 fi
 
-mkdir -p "$DIST_DIR"
+# 書き込めるか先に確かめる（-w ではアプリ管理保護による拒否を検知できないため実際に touch する）
+if ! { mkdir -p "$DIST_DIR" && touch "$POLICY_FILE"; }; then
+  "$SCRIPT_DIR/policy-write-help.sh" "$DIST_DIR"
+  echo "       拡張機能の強制削除をスキップします。"
+  exit 0
+fi
+# 確認用に作った空ファイルは消す（元から無かった場合のみ）
+[[ "$ORIGINAL_EXISTED" == "1" ]] || rm -f "$POLICY_FILE"
 
 # 既存内容（他の企業ポリシーを含む可能性がある）を保持したまま
 # Extensions.Uninstall だけ追加する。force_installed指定が残っていると

@@ -46,8 +46,11 @@ echo "=== [2/2] Firefox extension policy ==="
 if [[ ! -f "$POLICY_FILE" ]]; then
   echo "[INFO] Policy file not found: $POLICY_FILE"
 elif grep -q 'mimicvault@local' "$POLICY_FILE"; then
-  rm -f "$POLICY_FILE"
-  echo "[OK] Policy removed: $POLICY_FILE"
+  if rm -f "$POLICY_FILE"; then
+    echo "[OK] Policy removed: $POLICY_FILE"
+  else
+    "$DEPLOY_DIR/policy-write-help.sh" "$DIST_DIR"
+  fi
 else
   echo "[INFO] Policy file exists but does not reference MimicVault, leaving it as is."
 fi

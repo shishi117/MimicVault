@@ -63,11 +63,12 @@ else
   echo "    別の Firefox を使う場合は第1引数でディレクトリを指定してください。"
 fi
 
-mkdir -p "$POLICIES_DIR" 2>/dev/null || { echo "[ERROR] $POLICIES_DIR を作成できません（sudo が必要な場合があります）。"; exit 1; }
-
 # ── テンプレート置換して配置 ─────────────────────────────────────────────────
 DEST="$POLICIES_DIR/policies.json"
-sed "s|__XPI_PATH__|$XPI_PATH|g" "$TEMPLATE" > "$DEST"
+if ! { mkdir -p "$POLICIES_DIR" && sed "s|__XPI_PATH__|$XPI_PATH|g" "$TEMPLATE" > "$DEST"; }; then
+  "$SCRIPT_DIR/policy-write-help.sh" "$POLICIES_DIR"
+  exit 1
+fi
 echo "[OK] policies.json 配置: $DEST"
 
 echo ""
