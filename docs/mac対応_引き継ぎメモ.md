@@ -38,7 +38,7 @@ Windows 側の `.bat` / `.ps1` には手を入れていない（既存動作は�
 | `scripts/prerequisite-setup.sh` | Node.js / Bun の確認・導入（brew）→ `npm install` | `scripts/prerequisite-setup.bat` |
 | `scripts/companion-setup.sh` | Firefox 終了 → ffmpeg 取得 → ビルド → インストール | `scripts/companion-setup.bat` |
 | `scripts/companion-build.sh` | `bun build --compile --target=bun-darwin-arm64/x64` で `companion/mimic-vault-bin` を生成 | `scripts/companion-build.bat` |
-| `scripts/ffmpeg_deploy.sh` | evermeet.cx から静的 ffmpeg を取得し `companion/ffmpeg` に配置 | `scripts/ffmpeg_deploy.bat` |
+| `scripts/ffmpeg_deploy.sh` | ffmpeg.martin-riedl.de から CPU 種別（arm64/amd64）に合った静的 ffmpeg を取得し `companion/ffmpeg` に配置・起動確認 | `scripts/ffmpeg_deploy.bat` |
 | `scripts/companion-install.sh` | Native Messaging マニフェストを `~/Library/Application Support/Mozilla/NativeMessagingHosts/mimic_vault.json` に配置。`mimic-vault-bin` 優先、無ければ既存の `companion/mimic-vault`（node 実行スクリプト）にフォールバック | `scripts/companion-install.bat` |
 | `deploy/find-firefox.sh` | `/Applications`・`~/Applications` から Firefox.app を検出する共通ヘルパー | `deploy/find-firefox.ps1` |
 | `deploy/force-uninstall-extension.sh` | policies.json に一時的に `Extensions.Uninstall` を追加 → headless Firefox 起動 → 元に戻す | `deploy/force-uninstall-extension.ps1` |
@@ -74,12 +74,12 @@ cmd.exe の文字化け回避のためで bash には不要なため、`scripts/
 | 対象 | 内容 | 回避策・アップグレードパス |
 |---|---|---|
 | `scripts/companion-build.sh` | ビルドしたマシンと同じ CPU アーキ（Apple Silicon / Intel）でしか動かないバイナリになる | 両アーキでビルドし `lipo -create` で universal バイナリ化 |
-| `scripts/ffmpeg_deploy.sh` | macOS には gyan.dev のような安定した静的 ffmpeg 配布元が無く、第三者サイト evermeet.cx（`https://evermeet.cx/ffmpeg/getrelease/ffmpeg/zip`）に依存。URL 変更・配布停止の可能性あり | 失敗時は警告のみで続行し、companion は PATH 上の ffmpeg にフォールバック（`companion/lib/ffmpeg.js` の既存動作）。Homebrew 版 ffmpeg は動的リンクのため同梱には不向き |
-| ffmpeg 同梱の効き方 | 同梱 ffmpeg は `process.execPath` 基準で探すため、効くのは**コンパイル済みバイナリ版のみ**。script-mode フォールバック（`node app.js`）では PATH 上の ffmpeg が必要 | 仕様どおり |
+| `scripts/ffmpeg_deploy.sh` | macOS には gyan.dev のような安定した静的 ffmpeg 配布元が無く、個人運営の ffmpeg.martin-riedl.de（`/redirect/latest/macos/{arm64,amd64}/release/ffmpeg.zip`）に依存。URL 変更・配布停止の可能性あり、latest 用のチェックサムも非公開（以前の evermeet.cx は Intel 版のみのため変更） | 失敗時はエラー終了（companion は同梱 ffmpeg しか使わないため）。手動で `companion/ffmpeg` に置けば再実行で通る。将来は社内ホスト + SHA-256 固定 |
+| ffmpeg 同梱の効き方 | 同梱 ffmpeg はコンパイル済みバイナリの横（`process.execPath` 基準）か、script-mode では `app.js` の横を探す。PATH 上の ffmpeg は探さない（Firefox から起動されると PATH が最小限で当てにならないため） | 仕様どおり |
 | 配布時の Gatekeeper | 署名・公証なし。quarantine 属性の解除（`xattr -d com.apple.quarantine`）は案内のみ（`ffmpeg_deploy.sh` は取得した ffmpeg に対して自動実行） | 広く配布する場合は Apple Developer ID での署名・公証 |
 | `deploy/force-uninstall-extension.sh` | headless Firefox は固定 12 秒待って終了（Windows 版と同じ簡略化）。遅い環境では削除が間に合わない | 間に合わなければ about:addons から手動削除にフォールバック |
 | 管理者権限 | Windows のような自動昇格は行わない。`/Applications/*.app/Contents/Resources/distribution` に書けない場合は `install-policy.sh` がエラーで止まり、`sudo` での再実行が必要。アンインストール時も同様 | 実機で要確認（下記） |
-| `companion/install.sh`（既存・未修正） | ffmpeg のバージョン表示に `grep -oP` を使っているが、macOS 標準の BSD grep は `-P` 非対応。`set -euo pipefail` のため **ffmpeg が PATH にある Mac ではこのスクリプトがエラー終了する可能性がある**。新しい `scripts/companion-install.sh` はこの処理を持たないため影響なし | 旧スクリプトを使い続けるなら `sed` 等に置き換える |
+| script-mode の node | `companion/mimic-vault` は Firefox が渡す最小 PATH を Homebrew の既定場所（`/opt/homebrew/bin`, `/usr/local/bin`）で補う。nvm 等の node は見つからない | インストール時に node の絶対パスを埋め込む |
 
 ---
 
@@ -92,7 +92,7 @@ cmd.exe の文字化け回避のためで bash には不要なため、`scripts/
 1. 準備: `git checkout feature/mac-installer`、念のため `chmod +x scripts/*.sh deploy/*.sh`
 2. **インストール**: Node.js / Bun が未導入の Mac で `./scripts/install.sh` を実行
    - Homebrew あり／なしそれぞれで、前提ツール導入の挙動が想定どおりか
-   - `companion/mimic-vault-bin` と `companion/ffmpeg` が生成されるか（evermeet.cx の取得が成功するか）
+   - `companion/mimic-vault-bin` と `companion/ffmpeg` が生成されるか（ffmpeg.martin-riedl.de の取得が成功し、Apple Silicon では arm64 版になっているか: `file companion/ffmpeg`）
    - policies.json の書き込みで `sudo` が必要になるか。必要な場合の案内がわかりやすいか
 3. **動作確認**: Firefox 再起動後
    - `about:addons` に MimicVault が「企業ポリシーにより追加」として表示されるか（事前に `xpinstall.signatures.required=false`）
