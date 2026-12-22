@@ -36,10 +36,8 @@ echo "host: $WRAPPER"
 
 if [[ -x "$TARGET_DIR/ffmpeg" ]]; then
   echo "[OK] ffmpeg: bundled"
-elif command -v ffmpeg &>/dev/null; then
-  echo "[OK] ffmpeg: found on PATH"
 else
-  echo "[WARN] ffmpeg not found (neither bundled nor on PATH). HLS->MP4 conversion will fail."
+  echo "[WARN] bundled ffmpeg not found in $TARGET_DIR. HLS->MP4 conversion will fail (run scripts/ffmpeg_deploy.sh)."
 fi
 
 NM_HOSTS_DIR="$HOME/Library/Application Support/Mozilla/NativeMessagingHosts"

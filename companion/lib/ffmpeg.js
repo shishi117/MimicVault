@@ -10,22 +10,23 @@ const os   = require("os");
 /**
  * 使用する ffmpeg の実行パスを決める。
  *
- * 配布形態（依存ゼロ exe）では companion 実行ファイルと同じフォルダに
- * ffmpeg(.exe) を同梱する。process.execPath はコンパイル済み exe 自身の
- * パスを指す（Bun/pkg いずれも同様。__dirname はスナップショット仮想パスに
- * なるため使わない）。
+ * ffmpeg はインストール時に ffmpeg_deploy が companion フォルダへ必ず同梱する
+ * 前提のため、PATH 上の ffmpeg は探さない（Firefox から起動された companion は
+ * PATH が最小限で、特に macOS では Homebrew の ffmpeg が見えず当てにならない）。
  *
- * 同梱 ffmpeg が無ければ PATH 上の "ffmpeg" にフォールバックする
- * （開発時に `node app.js` で動かす場合など）。
+ * 候補は2つ:
+ *   - process.execPath のフォルダ: コンパイル済みバイナリ自身の場所（Bun/pkg。
+ *     __dirname はスナップショット仮想パスになるためこちらを使う）
+ *   - app.js のフォルダ（lib/ の1つ上）: `node app.js` で動かすスクリプトモード用
+ * どちらにも無ければ前者を返し、実行時に ENOENT として失敗させる。
  */
 function resolveFfmpegPath() {
-  const exeDir   = path.dirname(process.execPath);
-  const exeName  = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
-  const bundled  = path.join(exeDir, exeName);
-  try {
-    if (fs.statSync(bundled).isFile()) return bundled;
-  } catch (_) { /* 同梱なし → PATH フォールバック */ }
-  return "ffmpeg";
+  const exeName    = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
+  const candidates = [path.dirname(process.execPath), path.join(__dirname, "..")]
+    .map((dir) => path.join(dir, exeName));
+  return candidates.find((p) => {
+    try { return fs.statSync(p).isFile(); } catch (_) { return false; }
+  }) ?? candidates[0];
 }
 
 const FFMPEG = resolveFfmpegPath();

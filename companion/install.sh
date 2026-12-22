@@ -32,12 +32,12 @@ NODE_VER=$(node --version)
 echo "[OK] Node.js: $NODE_VER"
 
 # ── FFmpeg の確認（警告のみ、インストールは妨げない）──────────────────────────
-if ! command -v ffmpeg &>/dev/null; then
-  echo "[WARN] ffmpeg が見つかりません。HLS→MP4 変換を使うには ffmpeg が必要です。"
-  echo "       https://ffmpeg.org/download.html からインストールしてください。"
+# companion は同梱 ffmpeg（このフォルダの ffmpeg）のみを使い、PATH 上は探さない。
+if [[ -x "$SCRIPT_DIR/ffmpeg" ]]; then
+  echo "[OK] ffmpeg: 同梱 ($SCRIPT_DIR/ffmpeg)"
 else
-  FFMPEG_VER=$(ffmpeg -version 2>&1 | head -1 | grep -oP 'ffmpeg version \K[^\s]+')
-  echo "[OK] ffmpeg: $FFMPEG_VER"
+  echo "[WARN] 同梱 ffmpeg が見つかりません。HLS→MP4 変換を使うには ffmpeg が必要です。"
+  echo "       macOS は ../scripts/ffmpeg_deploy.sh で取得するか、ffmpeg を $SCRIPT_DIR に置いてください。"
 fi
 
 # ── ラッパースクリプトを実行可能に設定 ───────────────────────────────────────

@@ -2,4 +2,11 @@
 # MimicVault companion app wrapper (macOS / Linux)
 # Native Messaging host として Firefox から呼び出されるエントリポイント。
 # このスクリプトと同じディレクトリにある app.js を Node.js で実行する。
+#
+# Dock/Finder から起動された Firefox が子プロセスに渡す PATH は
+# /usr/bin:/bin:/usr/sbin:/sbin だけで、Homebrew の node が見えないため補う。
+# ponytail: Homebrew の既定場所（Apple Silicon: /opt/homebrew/bin, Intel: /usr/local/bin）のみ対応。
+# nvm 等の別の場所の node は見つからない。アップグレードパス: インストール時に
+# `command -v node` の絶対パスをこのスクリプトへ埋め込む。
+PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 exec node "$(dirname "$0")/app.js" "$@"

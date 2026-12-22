@@ -1,66 +1,81 @@
 #!/usr/bin/env bash
 # MimicVault companion app - ffmpeg バイナリ取得 (macOS)
-#  0) 同梱先フォルダに既に ffmpeg があればスキップ
-#  1) evermeet.cx の静的ビルド zip を作業用フォルダへダウンロード
+#  0) 同梱先フォルダに このMacのCPU向けの ffmpeg が既にあればスキップ
+#  1) Martin Riedl 氏のビルドサーバから CPU 種別に合った静的ビルド zip をダウンロード
+#     （Apple Silicon = arm64 / Intel = amd64）
 #  2) unzip で展開（macOS 標準の解凍機能）
 #  3) 展開フォルダ内の ffmpeg バイナリを companion/ に移動・実行権限付与
-#  4) 作業用フォルダ（zipと展開結果）を削除
+#  4) 実際に起動できるか（ffmpeg -version）確認
+#  作業用フォルダ（zipと展開結果）は終了時に削除する
 #
-# 既知のリスク（コメントで明記）: Windows版(scripts/ffmpeg_deploy.bat)が使う
-# gyan.dev のような「公式に近い安定した静的ビルド配布元」はmacOSには存在しない。
-# evermeet.cx はコミュニティ運営の第三者サイトで、将来URLが変わる/配布が止まる
-# 可能性がある。ダウンロードに失敗しても致命的エラーにはせず、警告のみで
-# 正常終了する（companion/lib/ffmpeg.js は同梱 ffmpeg が無ければ PATH 上の
-# ffmpeg にフォールバックする実装になっているため、同梱が無くても動作はする）。
-# アップグレードパス: 社内でビルドしたffmpeg静的バイナリを別途ホストするか、
-# Homebrew版（動的リンク）を同梱したい場合は依存ライブラリも一緒に配布する
-# 対応が必要。
+# companion は同梱 ffmpeg のみを使う（PATH 上の ffmpeg は探さない）ため、
+# 取得に失敗した場合はエラー終了してインストールを止める。
+#
+# CPU 種別の判定は scripts/companion-build.sh と同じく uname -m を使う
+# （Rosetta 上のターミナルでは両方とも Intel 版になり、揃って Rosetta で動く）。
+#
+# 既知のリスク: Windows版(scripts/ffmpeg_deploy.bat)が使う gyan.dev のような
+# 「公式に近い安定した静的ビルド配布元」はmacOSには存在しない。以前使っていた
+# evermeet.cx は Intel 版のみで Apple Silicon 向けを提供しない方針のため、
+# Intel/Apple Silicon 両方を配布している ffmpeg.martin-riedl.de（ffmpeg.org の
+# ダウンロードページからも案内されている個人運営のビルドサーバ）に変更した。
+# 個人運営のため URL 変更・配布停止の可能性があり、"latest" 用 URL にはチェックサムが
+# 公開されていないので改ざん検証もできない。アップグレードパス: 社内でビルドした
+# ffmpeg 静的バイナリを別途ホストし、SHA-256 を固定して検証する。
 set -uo pipefail
 
-DOWNLOAD_URL="https://evermeet.cx/ffmpeg/getrelease/ffmpeg/zip"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST_DIR="$SCRIPT_DIR/../companion"
-WORK_DIR="$(mktemp -d /tmp/mimicvault_ffmpeg_setup.XXXXXX)"
-ZIP_FILE="$WORK_DIR/ffmpeg.zip"
-EXTRACT_DIR="$WORK_DIR/extracted"
+DEST="$DEST_DIR/ffmpeg"
 
-cleanup() {
-  rm -rf "$WORK_DIR"
-}
-trap cleanup EXIT
+case "$(uname -m)" in
+  arm64)  CPU="arm64";  RIEDL_ARCH="arm64" ;;
+  x86_64) CPU="x86_64"; RIEDL_ARCH="amd64" ;;
+  *) echo "[ERROR] 未対応のアーキテクチャです: $(uname -m)"; exit 1 ;;
+esac
+DOWNLOAD_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/$RIEDL_ARCH/release/ffmpeg.zip"
 
 echo "[0/4] ffmpeg の有無を確認中..."
-if [[ -f "$DEST_DIR/ffmpeg" ]]; then
-  echo "既に「$DEST_DIR/ffmpeg」が存在するため、取得をスキップします。"
-  exit 0
+if [[ -f "$DEST" ]]; then
+  # 旧版（evermeet.cx の Intel 版）が残っている Apple Silicon 機では取り直す
+  if file -b "$DEST" | grep -q "$CPU"; then
+    echo "既に「$DEST」($CPU) が存在するため、取得をスキップします。"
+    exit 0
+  fi
+  echo "既存の「$DEST」は $CPU 向けではないため、取り直します。"
+  rm -f "$DEST"
 fi
 
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mimicvault_ffmpeg_setup.XXXXXX")"
+ZIP_FILE="$WORK_DIR/ffmpeg.zip"
+EXTRACT_DIR="$WORK_DIR/extracted"
+trap 'rm -rf "$WORK_DIR"' EXIT
 mkdir -p "$EXTRACT_DIR"
 
-echo "[1/4] ffmpeg をダウンロード中..."
-if ! curl -L -o "$ZIP_FILE" "$DOWNLOAD_URL"; then
-  echo "[WARN] ダウンロードに失敗しました。ffmpeg の同梱をスキップします（PATH上のffmpegにフォールバックします）。"
-  exit 0
-fi
+fail() {
+  echo "[ERROR] $1"
+  echo "        手動で $CPU 向けの ffmpeg を入手し「$DEST」に置いてから、再度実行してください。"
+  exit 1
+}
+
+echo "[1/4] ffmpeg ($RIEDL_ARCH) をダウンロード中..."
+curl -fL -o "$ZIP_FILE" "$DOWNLOAD_URL" || fail "ダウンロードに失敗しました: $DOWNLOAD_URL"
 
 echo "[2/4] zip を展開中..."
-if ! unzip -q -o "$ZIP_FILE" -d "$EXTRACT_DIR"; then
-  echo "[WARN] 展開に失敗しました。ffmpeg の同梱をスキップします（PATH上のffmpegにフォールバックします）。"
-  exit 0
-fi
+unzip -q -o "$ZIP_FILE" -d "$EXTRACT_DIR" || fail "展開に失敗しました。"
 
 echo "[3/4] ffmpeg を検索して移動中..."
 FFMPEG_PATH="$(find "$EXTRACT_DIR" -type f -name 'ffmpeg' -print -quit)"
-if [[ -z "$FFMPEG_PATH" ]]; then
-  echo "[WARN] 展開結果の中に ffmpeg が見つかりませんでした。配布元のフォルダ構成が変わった可能性があります。"
-  echo "       ffmpeg の同梱をスキップします（PATH上のffmpegにフォールバックします）。"
-  exit 0
+[[ -n "$FFMPEG_PATH" ]] || fail "展開結果の中に ffmpeg が見つかりませんでした。配布元のフォルダ構成が変わった可能性があります。"
+mv -f "$FFMPEG_PATH" "$DEST"
+chmod +x "$DEST"
+xattr -d com.apple.quarantine "$DEST" 2>/dev/null || true
+
+echo "[4/4] 起動確認中..."
+if ! "$DEST" -version >/dev/null 2>&1; then
+  rm -f "$DEST"
+  fail "取得した ffmpeg がこのMacで起動できませんでした。"
 fi
 
-mv -f "$FFMPEG_PATH" "$DEST_DIR/ffmpeg"
-chmod +x "$DEST_DIR/ffmpeg"
-xattr -d com.apple.quarantine "$DEST_DIR/ffmpeg" 2>/dev/null || true
-
-echo "[4/4] 完了"
 echo ""
-echo "「$DEST_DIR/ffmpeg」に配置しました。"
+echo "「$DEST」に配置しました ($CPU)。"

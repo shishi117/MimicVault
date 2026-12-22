@@ -113,7 +113,7 @@ async function handleMux({ requestId, videoB64, audioB64, outputName }) {
     ffmpeg.on("error", (err) => {
       cleanup();
       const msg = err.code === "ENOENT"
-        ? "ffmpeg が見つかりません。PATH に ffmpeg を追加してください。"
+        ? `ffmpeg が見つかりません（${FFMPEG}）。scripts の companion-setup を再実行してください。`
         : `ffmpeg エラー: ${err.message}`;
       sendMessage({ requestId, ok: false, error: msg });
       resolve();

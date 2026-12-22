@@ -24,7 +24,10 @@ fi
 
 echo ""
 echo "=== [2/3] companion-setup.sh (companion app build/install) ==="
-"$SCRIPT_DIR/companion-setup.sh"
+if ! "$SCRIPT_DIR/companion-setup.sh"; then
+  echo "[ERROR] companion-setup.sh failed. Stopping."
+  exit 1
+fi
 
 echo ""
 echo "=== [3/3] deploy/install-policy.sh (extension persistence) ==="

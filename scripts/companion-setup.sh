@@ -2,7 +2,7 @@
 # MimicVault companion app - 再ビルド + 再インストール (macOS)
 # Firefox を終了し、../companion/app.js から mimic-vault-bin を再ビルドして
 # Firefox に再登録する（../companion/ を対象）。
-set -uo pipefail
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPANION_DIR="$SCRIPT_DIR/../companion"
