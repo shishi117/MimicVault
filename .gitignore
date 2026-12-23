@@ -5,3 +5,4 @@ companion/ffmpeg
 companion/mimic-vault-bin
 storybook-static/
 *storybook.log
+*.bun-build
