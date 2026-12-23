@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
 # MimicVault - policies ディレクトリに書き込めなかったときの案内表示 (macOS / Linux)
-# deploy/install-policy.sh・deploy/force-uninstall-extension.sh・scripts/uninstall.sh
-# で共有するヘルパー。
-#
-# 既知の制約（Issue #35）: macOS では Firefox.app の中
-# （Contents/Resources/distribution）に policies.json を置く方式のため、
-# macOS 13 以降のアプリ管理保護で拒否される・アプリのコード署名が崩れる・
-# Firefox 更新で消える可能性がある。アップグレードパス: defaults コマンド /
-# 構成プロファイル（plist）でポリシーを配る方式へ切り替える。
+# deploy/install-policy.sh（Linux の policies.json 配置）と scripts/uninstall.sh
+# （macOS で旧方式の Firefox.app 内 policies.json を消すとき）で共有するヘルパー。
+# macOS の通常のインストール/アンインストールは plist 方式で、ここは通らない（Issue #35）。
 #
 # Usage: policy-write-help.sh <PoliciesDir>
 DIR="${1:-}"
@@ -25,7 +20,4 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   echo "    sudo では解決しません。システム設定 → プライバシーとセキュリティ → アプリ管理 で、"
   echo "    このスクリプトを実行しているアプリ（ターミナル等）をオンにしてください。"
   echo "    オンにした後はそのアプリを一度終了して開き直してから再実行してください（開き直すまで反映されません）。"
-  echo ""
-  echo "  ※ Firefox の更新で policies.json が消えることがあります。更新後に MimicVault が"
-  echo "    about:addons から消えた場合は、インストールをもう一度実行してください。"
 fi

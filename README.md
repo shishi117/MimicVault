@@ -80,12 +80,16 @@ git config core.hooksPath .githooks
 テストが失敗している状態では `git push` がブロックされます。
 
 ### 永続インストール（enterprise policy で自動追加）
-`web-ext build` した XPI を、Firefox の `policies.json`（`ExtensionSettings` →
+`web-ext build` した XPI を、Firefox の enterprise policy（`ExtensionSettings` →
 `force_installed`）で永続的に自動追加します。プライベートウィンドウ許可も同時に配布されます。
+Windows / Linux は `policies.json`、macOS はユーザー単位の plist（`defaults`）でポリシーを配ります。
 
 ```bash
-# macOS / Linux
-./deploy/install-policy.sh [<Firefox>/distribution]
+# macOS（引数は Firefox.app。省略時は自動検出）
+./deploy/install-policy.sh ["<Firefox.app>"]
+
+# Linux（引数は policies ディレクトリ。省略時は /etc/firefox/policies）
+./deploy/install-policy.sh [<policies ディレクトリ>]
 
 # Windows（拡張機能のみ。前提ツール導入や companion アプリも含めて一括で行う場合は
 # scripts\install.bat を使用。詳細な手順は docs/初期設定手順.md 参照）

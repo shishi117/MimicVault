@@ -5,27 +5,17 @@
 # （companion/mimic-vault-bin 等）。外部に置かれたファイルのみ削除する:
 #   1. companion アプリの Native Messaging ホストマニフェスト
 #      (~/Library/Application Support/Mozilla/NativeMessagingHosts/mimic_vault.json)
-#   2. Firefox の enterprise policy (policies.json) + XPI (~/.mimicvault)
+#   2. Firefox の enterprise policy（ユーザー単位の plist にある MimicVault の項目）+ XPI (~/.mimicvault)
 # 拡張機能自体も、policy のロック解除だけでなく
 # deploy/force-uninstall-extension.sh で実際にプロファイルから強制削除する。
 #
-# Usage: scripts/uninstall.sh ["<Firefox.app>/Contents/Resources/distribution"]
-#   省略時は自動検出（失敗時は Firefox Developer Edition の既定パスにフォールバック）。
+# Usage: scripts/uninstall.sh [<Firefox.app>]   # 省略時は自動検出
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEPLOY_DIR="$SCRIPT_DIR/../deploy"
 
-DIST_DIR="${1:-}"
-if [[ -z "$DIST_DIR" ]]; then
-  FIREFOX_APP="$("$DEPLOY_DIR/find-firefox.sh" || true)"
-  if [[ -n "$FIREFOX_APP" ]]; then
-    DIST_DIR="$FIREFOX_APP/Contents/Resources/distribution"
-  else
-    DIST_DIR="/Applications/Firefox Developer Edition.app/Contents/Resources/distribution"
-  fi
-fi
-POLICY_FILE="$DIST_DIR/policies.json"
+FIREFOX_APP="${1:-$("$DEPLOY_DIR/find-firefox.sh" || true)}"
 NM_MANIFEST="$HOME/Library/Application Support/Mozilla/NativeMessagingHosts/mimic_vault.json"
 XPI_DIR="$HOME/.mimicvault"
 
@@ -42,18 +32,18 @@ fi
 
 echo ""
 echo "=== [2/2] Firefox extension policy ==="
-"$DEPLOY_DIR/force-uninstall-extension.sh" "$DIST_DIR"
-if [[ ! -f "$POLICY_FILE" ]]; then
-  echo "[INFO] Policy file not found: $POLICY_FILE"
-elif grep -q 'mimicvault@local' "$POLICY_FILE"; then
-  if rm -f "$POLICY_FILE"; then
-    echo "[OK] Policy removed: $POLICY_FILE"
+# 旧方式（Firefox.app の中の policies.json）が残っていると、強制削除中も
+# force_installed で入れ直されてしまうため、先に消す
+LEGACY_DIR="$FIREFOX_APP/Contents/Resources/distribution"
+LEGACY_POLICY="$LEGACY_DIR/policies.json"
+if [[ -n "$FIREFOX_APP" && -f "$LEGACY_POLICY" ]] && grep -q 'mimicvault@local' "$LEGACY_POLICY"; then
+  if rm -f "$LEGACY_POLICY"; then
+    echo "[OK] Legacy policy removed: $LEGACY_POLICY"
   else
-    "$DEPLOY_DIR/policy-write-help.sh" "$DIST_DIR"
+    "$DEPLOY_DIR/policy-write-help.sh" "$LEGACY_DIR"
   fi
-else
-  echo "[INFO] Policy file exists but does not reference MimicVault, leaving it as is."
 fi
+"$DEPLOY_DIR/force-uninstall-extension.sh" "$FIREFOX_APP"
 
 if [[ -d "$XPI_DIR" ]]; then
   rm -rf "$XPI_DIR"
@@ -68,8 +58,8 @@ echo "MimicVault should already be gone from about:addons (step 2 above force-"
 echo "removed it via a temporary Firefox headless run)."
 echo ""
 echo "If it still appears after restarting Firefox, the headless removal step"
-echo "likely did not finish in time, or Firefox/policies.json was not where"
-echo "this script expected. In that case Firefox is no longer enforcing the"
+echo "likely did not finish in time, or Firefox was not where this script"
+echo "expected. In that case Firefox is no longer enforcing the"
 echo "policy install, but it can leave the extension sitting in your profile"
 echo "as a normal, removable add-on."
 echo "Remove it by hand: open about:addons, find MimicVault, click its menu"

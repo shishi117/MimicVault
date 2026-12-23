@@ -63,24 +63,24 @@ cat ~/Library/Application\ Support/Mozilla/NativeMessagingHosts/mimic_vault.json
 **期待する結果**
 - `"path"` が `.../MimicVault/companion/mimic-vault-bin` を指している
 
-### 1-3. policies.json の配置（Issue #35 関連）
+### 1-3. ポリシーの書き込み（plist 方式・Issue #35）
 
-インストール時の `[3/3]` の出力を確認します。
+インストール時の `[3/3]` の出力を確認します。Firefox.app の中には書き込まないため、
+アプリ管理の許可や `sudo` を求められないことも確認ポイントです。
 
-**期待する結果（どちらかを記録）**
-- 成功: `[OK] policies.json 配置: /Applications/Firefox Developer Edition.app/Contents/Resources/distribution/policies.json`
-- 失敗: `[ERROR] 「…」に書き込めませんでした。` の後に解決手順が表示される
-  - 直前のエラーが `Permission denied` か `Operation not permitted` かを記録する
-  - 表示された手順に従って解決し、`./scripts/install.sh` を再実行して成功するか確認する
-  - 手順がわかりにくかった点も記録する
+**期待する結果**
+- `[OK] ポリシーを書き込みました: ~/Library/Preferences/org.mozilla.firefoxdeveloperedition.plist` が表示される
 
-Issue #35（plist 方式への切り替え）の判断材料として、次も記録してください。
+書き込まれた内容を確認します。
 
 ```bash
-osascript -e 'id of app "Firefox Developer Edition"'
+defaults read org.mozilla.firefoxdeveloperedition
 ```
 
-（Firefox Developer Edition の設定名＝バンドル ID が表示されます。plist 方式で使う名前です）
+**期待する結果**: 出力の中に次の3つが含まれる
+- `EnterprisePoliciesEnabled = 1;`
+- `ExtensionSettings` の中に `"mimicvault@local"`（`installation_mode = "force_installed";`）
+- `Preferences` の中に `"extensions.allowPrivateBrowsingByDefault"`
 
 ---
 
@@ -94,7 +94,7 @@ Firefox Developer Edition を一度終了し、Dock から起動し直します�
 
 | # | 確認内容 | 期待する結果 |
 |---|---|---|
-| 2-1 | `about:policies` を開く | 「有効」なポリシーに `ExtensionSettings`（`mimicvault@local`）が表示される |
+| 2-1 | `about:policies` を開く | 「有効」なポリシーに `ExtensionSettings`（`mimicvault@local`）と `Preferences` が表示される（**plist 方式が Firefox に読まれているかの確認。ここが空なら Issue #35 に結果を記録**） |
 | 2-2 | `about:addons` を開く | MimicVault が「企業ポリシーにより追加」として表示される |
 | 2-3 | 拡張機能のポップアップを開く | 右上の ⚡ が緑（companion 接続済み） |
 | 2-4 | HLS テスト URL（下記）を開いて再生し、ポップアップからダウンロード | 変換が進み、`~/Downloads` に `.mp4` が保存される。QuickTime で再生できる |
@@ -174,16 +174,24 @@ Developer Edition を起動した状態で実行します。
 ```
 
 **期待する結果**
-- 途中で Firefox Developer Edition が終了し、約 12 秒後に `[OK] policies.json を元の内容に復元しました` または `[OK] 一時ポリシーを削除しました` が表示される
+- `[OK] 強制削除用の一時ポリシーを書き込みました` の後に Firefox Developer Edition が終了し、
+  約 12 秒後に `[OK] MimicVault のポリシーを外しました` が表示される
 - 最後に `=== Done ===` が表示される
 
 続けて、ファイルが消えたことを確認します。
 
 ```bash
-ls ~/Library/Application\ Support/Mozilla/NativeMessagingHosts/mimic_vault.json ~/.mimicvault "/Applications/Firefox Developer Edition.app/Contents/Resources/distribution/policies.json"
+ls ~/Library/Application\ Support/Mozilla/NativeMessagingHosts/mimic_vault.json ~/.mimicvault
 ```
 
-**期待する結果**: 3つとも `No such file or directory`
+**期待する結果**: 2つとも `No such file or directory`
+
+```bash
+defaults read org.mozilla.firefoxdeveloperedition
+```
+
+**期待する結果**: `EnterprisePoliciesEnabled`・`ExtensionSettings`・`Extensions`・`Preferences` が出力に含まれない
+（インストール前から自分で設定していたものは残ります）
 
 Developer Edition を Dock から起動し、`about:addons` から MimicVault が消えていることを確認します
 （消えていない場合は、12 秒の待ち時間で削除が間に合わなかった可能性があります。結果記録に書いてください）。
@@ -199,7 +207,7 @@ Developer Edition を Dock から起動し、`about:addons` から MimicVault �
 | 1 | インストール完了 | | |
 | 1-1 | ffmpeg / companion が arm64 | | |
 | 1-2 | companion の登録 | | |
-| 1-3 | policies.json の配置（成功 / Permission denied / Operation not permitted） | | バンドル ID: |
+| 1-3 | ポリシーの書き込み（plist） | | |
 | 2-1〜2-2 | ポリシー・拡張機能の表示 | | |
 | 2-3 | ⚡ 緑（Dock から起動） | | |
 | 2-4 | HLS → MP4 | | |
@@ -218,4 +226,4 @@ Developer Edition を Dock から起動し、`about:addons` から MimicVault �
 | ffmpeg の取得に失敗する | `scripts/ffmpeg_deploy.sh` の `DOWNLOAD_URL`。ブラウザで同じ URL を開いて zip が落ちてくるか |
 | ⚡ がグレーのまま | ターミナルで `./companion/mimic-vault-bin` を直接実行して即終了しないか。`mimic_vault.json` の `"path"` |
 | MP4 変換だけ失敗する | 拡張機能のコンソール（`about:debugging` → MimicVault →「調査」）のエラー。`docs/HLS変換トラブルシューティング.md` |
-| policies.json を書き込めない | 表示された手順を実施。結果は Issue #35 にも追記 |
+| ポリシーが効かない（about:policies が空） | `defaults read org.mozilla.firefoxdeveloperedition` の内容と、Firefox のバージョンを Issue #35 に記録 |
