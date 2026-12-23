@@ -24,6 +24,7 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   echo "  ■ エラーに「Operation not permitted」と出ている場合（macOS 13 以降のアプリ管理保護）"
   echo "    sudo では解決しません。システム設定 → プライバシーとセキュリティ → アプリ管理 で、"
   echo "    このスクリプトを実行しているアプリ（ターミナル等）をオンにしてください。"
+  echo "    オンにした後はそのアプリを一度終了して開き直してから再実行してください（開き直すまで反映されません）。"
   echo ""
   echo "  ※ Firefox の更新で policies.json が消えることがあります。更新後に MimicVault が"
   echo "    about:addons から消えた場合は、インストールをもう一度実行してください。"

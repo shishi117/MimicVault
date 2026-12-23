@@ -31,7 +31,10 @@ fi
 
 echo ""
 echo "=== [3/3] deploy/install-policy.sh (extension persistence) ==="
-"$SCRIPT_DIR/../deploy/install-policy.sh" "$DIST_DIR_ARG"
+if ! "$SCRIPT_DIR/../deploy/install-policy.sh" "$DIST_DIR_ARG"; then
+  echo "[ERROR] deploy/install-policy.sh failed. Stopping."
+  exit 1
+fi
 
 echo ""
 echo "=== All steps done ==="
