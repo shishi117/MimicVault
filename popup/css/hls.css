@@ -1,59 +1,61 @@
-/* popup/css/hls.css — MimicVault: HLS 画質一覧（常時表示） */
+/* popup/css/hls.css — MimicVault: HLS 画質一覧（常時表示）
+ * 親の行（.media-item）の直後に挿入される。行のサムネイル幅ぶん字下げした
+ * 角丸の面にして、どの行に属するかを示す。 */
 
-.hls-variants--loading {
-  padding: 8px 16px;
-  font-size: 11px;
-  color: var(--text-sub);
-}
-
-/* バリアント一覧コンテナ */
 .hls-variants {
   list-style: none;
-  background: var(--bg-hover);
-  border-bottom: 1px solid var(--border);
-  padding: 2px 0;
+  margin: 0 6px 6px 112px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
 }
 
+.hls-variants--loading,
 .hls-variants--error {
-  padding: 8px 16px;
+  padding: 6px 10px;
   font-size: 11px;
   color: var(--text-sub);
-  font-style: italic;
 }
 
-/* 各バリアント行 */
+.hls-variants--error { color: var(--danger); }
+
+/* 各画質の行 */
 .hls-variant-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px 6px 28px;
-  border-bottom: 1px solid var(--border);
-  transition: background .1s;
+  padding: 4px 4px 4px 8px;
+  border-radius: 6px;
 }
 
-.hls-variant-item:last-child { border-bottom: none; }
-.hls-variant-item:hover { background: var(--border); }
+.hls-variant-item:hover { background: var(--bg-hover); }
 
-/* 優先画質のハイライト（ステップ18） */
-.hls-variant-item--preferred {
+/* 設定の優先画質 */
+.hls-variant-item--preferred,
+.hls-variant-item--preferred:hover {
   background: var(--accent-lt);
-  border-left: 3px solid var(--accent);
-  padding-left: 25px; /* 左ボーダー分 28px - 3px */
+  box-shadow: inset 3px 0 0 var(--accent);
 }
-.hls-variant-item--preferred:hover { background: var(--accent-lt); }
 
 /* 解像度（例: 1920x1080） */
 .variant-resolution {
+  min-width: 72px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text);
-  min-width: 80px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 帯域幅（例: 4.5 Mbps） */
 .variant-bandwidth {
+  flex: 1;
   font-size: 11px;
   color: var(--text-sub);
-  flex: 1;
 }
 
+/* 一覧内のボタンは一回り小さく */
+.hls-variants .dl-btn,
+.dash-panel .dl-btn {
+  min-width: 44px;
+  padding: 3px 10px;
+  font-size: 11px;
+}

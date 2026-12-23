@@ -1,40 +1,37 @@
-/* options/css/header.css — MimicVault: ページヘッダー */
+/* options/css/header.css — MimicVault: ページヘッダー（タイトル・保存表示） */
 
-/* ─── ヘッダー ───────────────────────────────────────── */
 .page-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 32px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 10;
-}
-
-.page-icon {
-  color: var(--accent);
-  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 32px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
 }
 
 .page-title {
+  flex: 1;
   margin: 0;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -.01em;
-  flex: 1;
 }
 
+/* 保存結果のピル（保存後しばらく表示） */
 .save-indicator {
-  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--success-bg);
   color: var(--success);
+  font-size: 12px;
+  font-weight: 600;
   opacity: 0;
   transition: opacity .25s;
-  min-width: 80px;
-  text-align: right;
 }
 
+.save-indicator:empty { display: none; }
 .save-indicator.visible { opacity: 1; }
-.save-indicator.error   { color: var(--danger); opacity: 1; }
-
+.save-indicator.error   { background: var(--danger-bg); color: var(--danger); opacity: 1; }

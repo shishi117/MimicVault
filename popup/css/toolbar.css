@@ -1,56 +1,53 @@
-/* popup/css/toolbar.css — MimicVault: ツールバー */
+/* popup/css/toolbar.css — MimicVault: ツールバー（フィルタ切替・並び順） */
 
-/* ─── ツールバー ────────────────────────────────────────── */
 .toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  padding: 8px 12px;
 }
 
-/* フィルタタブ */
+/* フィルタ: セグメント切替 */
 .filter-tabs {
   display: flex;
   gap: 2px;
-  flex: 1;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface);
 }
 
 .filter-tab {
   background: none;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 6px;
-  padding: 3px 10px;
-  font-size: 11px;
+  padding: 3px 12px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-sub);
   cursor: pointer;
-  transition: background .12s, color .12s, border-color .12s;
+  transition: background .12s, color .12s;
 }
 
-.filter-tab:hover {
-  background: var(--bg-hover);
-  color: var(--text);
-}
+.filter-tab:hover { color: var(--text); }
 
 .filter-tab.active {
-  background: var(--accent-lt);
-  color: var(--accent);
-  border-color: var(--accent-lt);
-}
-
-/* ソートセレクト */
-.sort-select {
-  font-size: 11px;
-  color: var(--text-sub);
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 3px 6px;
-  cursor: pointer;
-  outline: none;
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
 }
 
-.sort-select:focus { border-color: var(--accent); }
+/* 並び順・フォルダ選択のセレクト */
+.sort-select {
+  margin-left: auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-sub);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
 
+.sort-select:hover { color: var(--text); }

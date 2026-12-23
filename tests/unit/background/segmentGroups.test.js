@@ -11,6 +11,7 @@ global.addToStore = (tabId, item) => {
   (global.tabMediaStore[tabId] ??= new Map()).set(item.url, item);
   return true;
 };
+global.isHlsOrDashUrl = require("../../../background/mediaTypeDetect").isHlsOrDashUrl;
 const { isSegmentUrl, recordSegment, getSegmentGroupUrls, clearSegmentGroups } = require("../../../background/segmentGroups");
 
 test("isSegmentUrl/recordSegment/getSegmentGroupUrls/clearSegmentGroups: 断片検出とグループ化", () => {
@@ -23,6 +24,8 @@ assert.ok(isSegmentUrl("https://h/v/seg-3-f4-v1-a1.ts?hash=x&expires=1"), ".ts �
 assert.ok(!isSegmentUrl("https://h/v/movie.mp4"),         "progressive mp4 は非断片");
 assert.ok(!isSegmentUrl("https://h/v/index.m3u8"),        "m3u8 は非断片");
 assert.ok(!isSegmentUrl("https://h/v.ism/QualityLevels(400000)/Fragments(video=0)"), "Smooth Fragments は対象外");
+assert.ok(isSegmentUrl("https://h/v/720p/video0.jpeg", "video/MP2T"), "拡張子を偽装していても MIME が MPEG-TS なら断片");
+assert.ok(!isSegmentUrl("https://h/v/720p/video0.jpeg", "image/jpeg"), "本物の画像は非断片");
 
 // ── recordSegment / getSegmentGroupUrls ─────────────────────────────────────
 const TAB = 42;

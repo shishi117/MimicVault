@@ -118,8 +118,11 @@ function expandSegmentUrls(segInfo, repId, bandwidth, mpdDuration) {
     ? resolveTemplateUrl(initialization, baseVars, baseURL)
     : null;
 
+  // $Time$ / $Number$ は幅指定付き（$Number%05d$ 等。FFmpeg の既定出力）もある
+  const hasVar = (name) => new RegExp(`\\$${name}(%0\\d+d)?\\$`).test(media);
+
   // $Time$ テンプレート（SegmentTimeline が存在する場合）
-  if (media.includes("$Time$") && timeline?.length > 0) {
+  if (hasVar("Time") && timeline?.length > 0) {
     return {
       initUrl,
       segUrls: timeline.map(({ t }) =>
@@ -129,7 +132,7 @@ function expandSegmentUrls(segInfo, repId, bandwidth, mpdDuration) {
   }
 
   // $Number$ テンプレート（mpdDuration が既知の場合）
-  if (media.includes("$Number$") && duration > 0 && timescale > 0 && mpdDuration > 0) {
+  if (hasVar("Number") && duration > 0 && timescale > 0 && mpdDuration > 0) {
     const totalSegs = Math.ceil(mpdDuration * timescale / duration);
     const segUrls   = [];
     for (let i = 0; i < totalSegs; i++) {
@@ -166,3 +169,8 @@ function expandSegmentUrls(segInfo, repId, bandwidth, mpdDuration) {
  * @param {"video"|"audio"} params.trackType
  * @param {string} params.pageURL      - Referer 用の元ページ URL
  */
+
+// node 単体テスト用（拡張機能コンテキストでは module 未定義なのでスキップ）
+if (typeof module !== "undefined") {
+  module.exports = { expandSegmentUrls };
+}

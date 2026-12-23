@@ -134,9 +134,85 @@ function getPageHeading() {
   return text || document.title || "";
 }
 
+/**
+ * ページの代表画像の絶対 URL を返す（サムネイルを動画から作れなかったときの代わり。
+ * background/thumbnail.js）。og:image / twitter:image → video の poster の順。無ければ "".
+ */
+function getPageImage() {
+  const meta = document.querySelector(
+    'meta[property="og:image"], meta[name="og:image"], meta[name="twitter:image"], meta[property="twitter:image"]'
+  )?.content;
+  const poster = [...document.querySelectorAll("video[poster]")].map(v => v.poster).find(Boolean);
+  try {
+    const url = new URL(meta || poster || "", document.baseURI).href;
+    return /^(https?|data):/.test(url) && (meta || poster) ? url : "";
+  } catch (_) {
+    return "";
+  }
+}
+
+// ─── 他タブの動画を自動で見つける（background/tabs.js の probeOtherTabs から） ─────
+
+/**
+ * ページ本文（HTML・インラインスクリプト）に書かれた HLS/DASH マニフェストの URL を拾う。
+ * 再生ボタンを押すまでマニフェストを取りに行かないプレイヤーでも、設定 JSON 等に
+ * URL が直書きされていれば再生せずに見つかる。JSON の "\/" エスケープと
+ * HTML の "&amp;"・JSON の "\u0026" を戻す。
+ * ponytail: 正規表現による素朴な抽出。URL を JS で組み立てるサイトでは見つからない
+ * （そちらは下の消音再生で拾う）。
+ */
+const PAGE_MANIFEST_RE = /https?:(?:\\?\/){2}[^\s"'<>]+?\.(?:m3u8|mpd)\b(?:\?[^\s"'<>]*)?/gi;
+
+function findManifestUrls(text) {
+  const urls = new Set();
+  for (const [m] of text.matchAll(PAGE_MANIFEST_RE)) {
+    urls.add(m.replace(/\\\//g, "/").replace(/\\u0026|&amp;/gi, "&"));
+  }
+  return [...urls];
+}
+
+/** 消音再生でプレイヤーに動画を取りに行かせる時間（その間の通信を webRequest が拾う） */
+const PROBE_PLAY_MS = 4000;
+
+/**
+ * このタブの動画を、ユーザがタブを開いて再生しなくても見つかるようにする。
+ * 1. DOM とページ本文から URL を探す
+ * 2. まだ一度も再生されていない <video> を消音で数秒だけ再生し、元の状態に戻す
+ *    （再生済みの動画は既に通信が起きて検出済みのため触らない）
+ * 既知の制限: content script はトップフレームのみなので、iframe 埋め込みの
+ * プレイヤーは再生できない。ブラウザの自動再生設定が「音声と動画をブロック」だと再生されない。
+ */
+async function probeMedia() {
+  sendToBackground(collectMediaFromDOM());
+  const pageUrls = findManifestUrls(document.documentElement.innerHTML)
+    .map(url => [url, { url, tag: "video", mimeHint: inferMime(url) }]);
+  sendToBackground(new Map(pageUrls));
+
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const videos = [...document.querySelectorAll("video")].filter(v => v.paused && v.played.length === 0);
+  await Promise.all(videos.map(async (v) => {
+    const { muted } = v;
+    v.muted = true;
+    // src の無い <video> では play() が解決しないことがあるので待ち時間で打ち切る
+    await Promise.race([v.play().catch(() => {}), sleep(PROBE_PLAY_MS)]);
+    await sleep(PROBE_PLAY_MS);
+    v.pause();
+    if (v.currentTime > 0) v.currentTime = 0;
+    v.muted = muted;
+  }));
+}
+
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "PROBE_MEDIA") {
+    probeMedia().finally(() => sendResponse(true));
+    return true;
+  }
   if (message.type === "GET_PAGE_HEADING") {
     sendResponse(getPageHeading());
+    return true;
+  }
+  if (message.type === "GET_PAGE_IMAGE") {
+    sendResponse(getPageImage());
     return true;
   }
 });
@@ -166,4 +242,6 @@ function sendToBackground(mediaMap) {
     // ページ遷移直後などで background が応答しない場合は無視
   });
 }
+
+if (typeof module !== "undefined") module.exports = { findManifestUrls };
 

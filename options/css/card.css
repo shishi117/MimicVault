@@ -1,26 +1,26 @@
-/* options/css/card.css — MimicVault: カード */
+/* options/css/card.css — MimicVault: 設定カード */
 
-/* ─── カード ────────────────────────────────────────── */
 .card {
+  padding: 20px 24px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 20px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-.card--danger { border-color: rgba(224, 82, 96, 0.3); }
+.card--danger { border-color: var(--danger-bg); }
 
 .card-title {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 700;
   letter-spacing: -.01em;
 }
 
+.card--danger .card-title { color: var(--danger); }
+
 .card-desc {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   color: var(--text-sub);
   font-size: 12.5px;
 }
-

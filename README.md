@@ -79,6 +79,21 @@ git config core.hooksPath .githooks
 
 テストが失敗している状態では `git push` がブロックされます。
 
+### UI 確認（Storybook）
+サイドパネル（`popup/`）と設定ページ（`options/`）を、Firefox を起動せずにブラウザで確認できます。
+実際の HTML/CSS/JS をそのまま iframe で表示し、background からの応答だけを
+ダミーデータ（`stories/browserMock.js`）に差し替えています。
+
+```bash
+npm run storybook   # http://localhost:6006
+```
+
+- `popup/`・`options/` の CSS/JS/HTML を保存すると自動で再読み込みされます。
+- 上部ツールバーの「配色」でライト / ダーク表示を切り替えられます。
+- 表示パターン（検出なし・ライブ録画中など）は `stories/*.stories.js` に追加します。
+  ダミーデータは Storybook の Controls パネルからも編集できます。
+- `npm run build-storybook` で静的サイト（`storybook-static/`）を出力できます。
+
 ### 永続インストール（enterprise policy で自動追加）
 `web-ext build` した XPI を、Firefox の enterprise policy（`ExtensionSettings` →
 `force_installed`）で永続的に自動追加します。プライベートウィンドウ許可も同時に配布されます。

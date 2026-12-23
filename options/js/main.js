@@ -21,7 +21,7 @@ function bindEvents() {
     try {
       await browser.storage.local.remove(STORAGE_KEY);
       applyToUI(DEFAULTS);
-      showSaveStatus("✓ リセットしました");
+      showSaveStatus("リセットしました");
     } catch (err) {
       showSaveStatus("リセットに失敗しました", true);
     }

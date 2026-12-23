@@ -7,9 +7,14 @@
     "lint": "web-ext lint",
     "run": "web-ext run",
     "build": "web-ext build --overwrite-dest",
-    "test": "vitest run"
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "devDependencies": {
+    "@storybook/html-vite": "^11.0.7",
+    "storybook": "^11.0.7",
+    "vite": "^8.4.4",
     "vitest": "^5.0.5",
     "web-ext": "^8.0.0"
   }

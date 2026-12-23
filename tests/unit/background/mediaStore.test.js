@@ -22,7 +22,11 @@ global.isHlsOrDashUrl = require("../../../background/mediaTypeDetect").isHlsOrDa
 // 共有される。Node テストでは require できないため最小限だけ複製する）
 global.MEDIA_MIME_RE = /^(video|audio)\//i;
 global.MEDIA_URL_RE  = /\.(mp4|webm|mkv|mov|m4v|ogg|ogv|ts|m2ts|m3u8|mpd|m4s|m4a|mp3|aac|flac|opus|wav)(\?|#|$)/i;
-const { addToStore, getStore, isHlsOrDashItem } = require("../../../background/mediaStore");
+global.getPageTitle = async (tabId) => `タブ${tabId}`;
+const {
+  addToStore, getStore, isHlsOrDashItem,
+  listAllMedia, startDl, finishDl, setDlProgress, dlStatusStore,
+} = require("../../../background/mediaStore");
 
 const TAB = 1;
 
@@ -89,4 +93,42 @@ assert.strictEqual(
   false,
   "mp4 直リンクは HLS/DASH ではない"
 );
+});
+
+test("listAllMedia/startDl/finishDl/setDlProgress: 全タブ一覧とDL状況の保持", async () => {
+  // ── 全タブの一覧: 自タブ優先・同一URLは1件・行にタブID/タイトル ─────────────
+  addToStore(10, { url: "https://a/x.m3u8" });
+  addToStore(11, { url: "https://a/x.m3u8" });
+  addToStore(11, { url: "https://a/y.mpd" });
+  let items = await listAllMedia(11);
+  const x = items.find(it => it.url === "https://a/x.m3u8");
+  assert.strictEqual(x.tabId, 11, "同じURLはパネルのタブ（11）の分を優先");
+  assert.strictEqual(x.tabTitle, "タブ11", "行に検出元タブのタイトルが付く");
+  assert.strictEqual(items.filter(it => it.url === "https://a/x.m3u8").length, 1, "同じURLは1件");
+
+  // ── DL状況: 開始 → 進捗 → 完了。完了後の遅れた進捗では戻らない ─────────────
+  const yItem = items.find(it => it.url === "https://a/y.mpd");
+  startDl("mux", "https://a/y.mpd", yItem);
+  setDlProgress("mux", "https://a/y.mpd", { phase: "audio", current: 3, total: 9 });
+  assert.deepStrictEqual(dlStatusStore.get("mux https://a/y.mpd").value,
+    { state: "fetching", phase: "audio", current: 3, total: 9 }, "進捗が反映される");
+  finishDl("mux", "https://a/y.mpd", { ok: true, muxed: true });
+  setDlProgress("mux", "https://a/y.mpd", { current: 9 });
+  assert.deepStrictEqual(dlStatusStore.get("mux https://a/y.mpd").value,
+    { state: "complete", muxed: true }, "完了後の進捗で上書きされない");
+  finishDl("dash", "https://a/none", { ok: false });  // 未記録のキーは無視（例外にならない）
+
+  // ── タブを閉じても DL済みの行は残り、未DLの行は消える ─────────────────────
+  getStore(11).clear();
+  items = await listAllMedia(10);
+  assert.ok(items.some(it => it.url === "https://a/y.mpd"), "DL済みの行はタブが空になっても残る");
+
+  // ── 失敗・ライブ ───────────────────────────────────────────────────────────
+  startDl("hls", "https://a/x.m3u8", x);
+  finishDl("hls", "https://a/x.m3u8", { ok: false, error: "http_403" });
+  assert.deepStrictEqual(dlStatusStore.get("hls https://a/x.m3u8").value,
+    { state: "error", error: "http_403" }, "失敗理由を保持");
+  startDl("hls", "https://a/x.m3u8", x);
+  finishDl("hls", "https://a/x.m3u8", { ok: true, live: true });
+  assert.ok(!dlStatusStore.has("hls https://a/x.m3u8"), "ライブは録画セッション側に任せて記録から外す");
 });

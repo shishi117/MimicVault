@@ -63,6 +63,7 @@ async function downloadDashAndMux({ videoRep, audioRep, mpdUrl, mpdDuration, pag
     let completed = 0;
 
     const sendProg = (cur) => {
+      setDlProgress("mux", mpdUrl, { phase: trackType, current: cur, total: segUrls.length });
       browser.runtime.sendMessage({
         type: "DASH_MUX_PROGRESS", mpdUrl,
         phase: trackType, current: cur, total: segUrls.length,
@@ -128,6 +129,7 @@ async function downloadDashAndMux({ videoRep, audioRep, mpdUrl, mpdDuration, pag
     result = await sendToCompanion(
       { type: "mux", videoB64, audioB64, outputName },
       (prog) => {
+        setDlProgress("mux", mpdUrl, { phase: "muxing", current: prog.percent ?? 0, total: 100 });
         browser.runtime.sendMessage({
           type: "DASH_MUX_PROGRESS", mpdUrl,
           phase: "muxing", current: prog.percent ?? 0, total: 100,

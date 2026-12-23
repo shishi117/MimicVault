@@ -5,18 +5,23 @@
 
 // ─── メッセージルーター（v0.1.0 の2つの addListener を統合） ─────────────────
 
+/**
+ * パネルからのDL要求を実行し、結果を返す前後でDL状況（mediaStore.js の dlStatusStore）を
+ * 記録する。map/key は popup 側の状態マップと同じ。item（一覧の行）が無い要求は記録しない。
+ */
+function respondTracked(promise, sendResponse, map, key, item) {
+  if (item) startDl(map, key, item);
+  promise
+    .catch(err => ({ ok: false, error: err.message }))
+    .then(res => {
+      if (item) finishDl(map, key, res);
+      sendResponse(res);
+    });
+  return true;
+}
+
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   switch (message.type) {
-
-    // ページに重ねて表示する固定幅パネル（content/sidePanel.js が作る iframe）が
-    // 自分の属するタブIDを知るために使う。iframe は content script が注入した
-    // ページの子フレームなので、browser.tabs.query({currentWindow:true}) 等の
-    // 「現在のウィンドウ／タブ」解決に頼らず、メッセージ送信元（sender.tab）から
-    // 直接取得する方が確実。
-    case "GET_MY_TAB_ID": {
-      sendResponse({ tabId: sender.tab?.id ?? null });
-      return true;
-    }
 
     // パネル iframe が HLS ダウンロードの進捗をポーリングで取りに来る
     // （hlsProgressState 参照。background/constants.js のコメント参照）。
@@ -54,7 +59,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // ステップ18: ドメインブラック/ホワイトリストで除外
       if (isDomainFiltered(url)) break;
       // 汎用 MSE 断片はグループ収集に回す（MSE は主に fetch/XHR 経由で届く）
-      if (isSegmentUrl(url)) { recordSegment(tabId, url, pageURL ?? ""); break; }
+      if (isSegmentUrl(url, mimeHint ?? "")) { recordSegment(tabId, url, pageURL ?? ""); break; }
       addToStore(tabId, {
         url,
         source:        "blob",
@@ -68,9 +73,22 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     }
 
+    // 全タブの一覧。パネル（iframe）の送信元タブ（sender.tab）の分を先頭にする。
+    // あわせて、まだ調べていない他タブの動画を探しに行く（tabs.js の probeOtherTabs）。
     case "GET_MEDIA_LIST": {
-      const store = getStore(message.tabId);
-      sendResponse({ items: [...store.values()] });
+      probeOtherTabs(sender.tab?.id);
+      listAllMedia(sender.tab?.id)
+        .then(items => sendResponse({ items }));
+      return true;
+    }
+
+    // 全タブ共有のDL状況（dlStatusStore）。パネルが定期的に取りに来る。
+    case "GET_DL_STATES": {
+      // HLS の進捗は hlsProgressState にだけ書かれるので、ここで合流させる
+      for (const e of dlStatusStore.values()) {
+        if (e.map === "hls" && e.value.state === "fetching") Object.assign(e.value, hlsProgressState.get(e.key));
+      }
+      sendResponse([...dlStatusStore.values()].map(({ map, key, value }) => ({ map, key, value })));
       return true;
     }
 
@@ -90,20 +108,16 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const { url, mimeHint, pageURL, contentLength, tabId } = message;
       const ext = inferExt(url, mimeHint);
 
-      inferTitleStem(url, tabId)
-        .then(stem => downloadDirectRanged(url, pageURL ?? "", applyFilenameTemplate(stem, ext), contentLength ?? null))
-        .then(result => sendResponse(result))
-        .catch(err   => sendResponse({ ok: false, error: err.message }));
-      return true;
+      return respondTracked(
+        inferTitleStem(url, tabId)
+          .then(stem => downloadDirectRanged(url, pageURL ?? "", applyFilenameTemplate(stem, ext), contentLength ?? null)),
+        sendResponse, "download", url, message.item);
     }
 
     // バリアントの ↓DL ボタンからの HLS セグメントダウンロード要求
     case "DOWNLOAD_HLS_SEGMENTS": {
       const { url, pageURL, tabId } = message;
-      downloadHlsSegments(url, pageURL, tabId)
-        .then(result => sendResponse(result))
-        .catch(err   => sendResponse({ ok: false, error: err.message }));
-      return true;
+      return respondTracked(downloadHlsSegments(url, pageURL, tabId), sendResponse, "hls", url, message.item);
     }
 
     // .mpd アイテムをクリックしたときの DASH 情報取得リクエスト（ステップ11）
@@ -117,26 +131,19 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     // DASH トラックのセグメントダウンロード要求（ステップ12）
     case "DOWNLOAD_DASH_TRACK": {
-      downloadDashTrack(message)
-        .then(result => sendResponse(result))
-        .catch(err   => sendResponse({ ok: false, error: err.message }));
-      return true;
+      return respondTracked(downloadDashTrack(message), sendResponse,
+        "dash", `${message.mpdUrl}::${message.rep?.id}`, message.item);
     }
 
     // DASH 映像+音声をまとめて DL して companion で mux する
     case "DOWNLOAD_DASH_MUX": {
-      downloadDashAndMux(message)
-        .then(result => sendResponse(result))
-        .catch(err   => sendResponse({ ok: false, error: err.message }));
-      return true;
+      return respondTracked(downloadDashAndMux(message), sendResponse, "mux", message.mpdUrl, message.item);
     }
 
     // 収集ストリーム（孤立セグメントグループ）のダウンロード要求
     case "DOWNLOAD_SEGMENT_GROUP": {
-      downloadSegmentGroup(message)
-        .then(result => sendResponse(result))
-        .catch(err   => sendResponse({ ok: false, error: err.message }));
-      return true;
+      return respondTracked(downloadSegmentGroup(message), sendResponse,
+        "download", "mvgroup:" + message.groupKey, message.item);
     }
 
     // m3u8 アイテムをクリックしたときのバリアント取得リクエスト
@@ -148,16 +155,11 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return true;
     }
 
-    // content.js から届いたサムネイル dataURL をストアに保存
-    case "SET_THUMBNAIL": {
-      const { tabId, url, dataURL } = message;
-      const store = getStore(tabId);
-      const item  = store.get(url);
-      if (item) {
-        item.thumbnail = dataURL;
-        store.set(url, item);
-      }
-      sendResponse({ ok: true });
+    // パネルからのサムネイル要求（生成して item にキャッシュ。thumbnail.js）
+    case "CAPTURE_THUMBNAIL": {
+      captureThumbnail(message.tabId, message.url)
+        .then(dataURL => sendResponse(dataURL ? { ok: true, dataURL } : { ok: false }))
+        .catch(() => sendResponse({ ok: false }));
       return true;
     }
 
@@ -237,14 +239,6 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // （bookmarkProgressState 参照。GET_HLS_PROGRESS と同じ理由）。
     case "GET_BOOKMARK_PROGRESS": {
       sendResponse(bookmarkProgressState.get(message.bookmarkId) ?? null);
-      return true;
-    }
-
-    // ポップアップの「クリア」ボタンからの要求
-    case "CLEAR_MEDIA_LIST": {
-      delete tabMediaStore[message.tabId];
-      updateBadge(message.tabId, 0);
-      sendResponse({ ok: true });
       return true;
     }
 

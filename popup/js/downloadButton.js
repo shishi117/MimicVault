@@ -70,7 +70,8 @@ async function startDownload(item, btn) {
       mimeHint:      item.mimeHint ?? "",
       pageURL:       item.pageURL  ?? "",  // Referer として使う元ページ URL
       contentLength: item.contentLength ?? null, // 検出時に分かっていればRange分割に使う
-      tabId:         currentTabId, // ファイル名に動画タイトルを使うため
+      tabId:         item.tabId, // ファイル名に動画タイトルを使うため
+      item,                      // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
 
     if (res?.ok) {
@@ -112,7 +113,7 @@ function applyDownloadButtonState(btn, ds) {
 
   if (!ds) {
     // 未着手
-    btn.textContent = "↓ DL";
+    btn.textContent = "DL";
     return;
   }
 
@@ -123,17 +124,17 @@ function applyDownloadButtonState(btn, ds) {
       btn.disabled = true;
       break;
     case "complete":
-      btn.textContent = "✓ 完了";
+      btn.textContent = "完了";
       btn.classList.add("dl-btn--complete");
       btn.disabled = true;
       break;
     case "error":
     case "interrupted":
-      btn.textContent = "✗ 再試行";
+      btn.textContent = "再試行";
       btn.classList.add("dl-btn--error");
       break;
     default:
-      btn.textContent = "↓ DL";
+      btn.textContent = "DL";
   }
 }
 

@@ -65,7 +65,8 @@ async function startHlsSegmentDownload(item, variantUrl, btn) {
       type:    "DOWNLOAD_HLS_SEGMENTS",
       url:     variantUrl,
       pageURL: item.pageURL ?? "",
-      tabId:   currentTabId,
+      tabId:   item.tabId,
+      item,    // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
   } catch (err) {
     result = { ok: false, error: err.message };
@@ -110,10 +111,10 @@ async function startHlsSegmentDownload(item, variantUrl, btn) {
  * HLS_DOWNLOAD_PROGRESS コールバックから呼ばれる。
  */
 function updateHlsDownloadButton(url) {
-  // バリアントボタンは hls-variants リスト内にある
-  const btn = document.querySelector(`.hls-variants .dl-btn[data-url="${CSS.escape(url)}"]`);
-  if (!btn) return;
-  applyHlsDownloadButtonState(btn, hlsDownloadStates.get(url));
+  // バリアントボタン（.hls-variants 内）と、m3u8 行そのものの DL ボタンの両方が対象
+  for (const btn of document.querySelectorAll(`.dl-btn[data-url="${CSS.escape(url)}"]`)) {
+    applyHlsDownloadButtonState(btn, hlsDownloadStates.get(url));
+  }
 }
 
 /**
@@ -122,7 +123,7 @@ function updateHlsDownloadButton(url) {
  * state === "fetching":
  *   total が不明（0）なら「…」、判明後は「x / y」セグメント表示
  * state === "complete":
- *   「✓ 完了」
+ *   「完了」
  * state === "error":
  *   エラー種別に応じた日本語メッセージ
  */
@@ -131,7 +132,7 @@ function applyHlsDownloadButtonState(btn, hds) {
   btn.disabled = false;
 
   if (!hds) {
-    btn.textContent = "↓ DL";
+    btn.textContent = "DL";
     return;
   }
 
@@ -143,8 +144,8 @@ function applyHlsDownloadButtonState(btn, hds) {
       if (hds.converting) {
         // companion による FFmpeg 変換中（current = 進捗 %, total = 100）
         btn.textContent = hds.current < 100
-          ? `⚡ ${hds.current}%`
-          : "⚡ 変換中…";
+          ? `変換 ${hds.current}%`
+          : "変換中…";
       } else if (hds.total > 0) {
         btn.textContent = `${hds.current} / ${hds.total}`;
       } else {
@@ -153,19 +154,19 @@ function applyHlsDownloadButtonState(btn, hds) {
       break;
     }
     case "complete":
-      btn.textContent = "✓ 完了";
+      btn.textContent = "完了";
       btn.classList.add("dl-btn--complete");
       btn.disabled = true;
       break;
     case "error": {
       const msg = hlsErrorMessage(hds.error);
-      btn.textContent = `✗ ${msg}`;
+      btn.textContent = msg;
       btn.classList.add("dl-btn--error");
       btn.title = msg;
       break;
     }
     default:
-      btn.textContent = "↓ DL";
+      btn.textContent = "DL";
   }
 }
 
@@ -181,8 +182,8 @@ function showHlsTsNote(btn, remuxError) {
   const note = document.createElement("span");
   note.className = "hls-ts-note";
   note.textContent = remuxError
-    ? `⚠ .ts形式(MP4変換失敗: ${remuxError}) — VLC / mpv で再生可`
-    : "⚠ .ts 形式 — VLC / mpv で再生可";
+    ? `.ts 形式（MP4 変換失敗: ${remuxError}）— VLC / mpv で再生可`
+    : ".ts 形式 — VLC / mpv で再生可";
   btn.insertAdjacentElement("afterend", note);
 }
 

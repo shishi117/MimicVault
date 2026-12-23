@@ -20,7 +20,8 @@ async function startSegmentGroupDownload(item, btn) {
     res = await browser.runtime.sendMessage({
       type:     "DOWNLOAD_SEGMENT_GROUP",
       groupKey: item.groupKey,
-      tabId:    currentTabId,
+      tabId:    item.tabId,
+      item,     // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
   } catch (err) {
     res = { ok: false, error: err.message };

@@ -22,12 +22,8 @@ async function downloadSegmentGroup({ groupKey, tabId }) {
   const total = urls.length;
   const trackUrl = "mvgroup:" + groupKey;
 
-  // init が無く、断片が .ts なら生の MPEG-TS 断片群（結合するだけで有効な .ts になる）。
-  // companion 未接続時はこのまま保存するため、拡張子/MIMEも .ts にする
-  // （.mp4 と偽ると多くのプレイヤーで再生できない）。
-  const isTs = !init && /\.ts(\?|#|$)/i.test(media[0] ?? "");
-
   const sendProgress = (cur, tot, phase) => {
+    if (tot > 0) setDlProgress("download", trackUrl, { progress: Math.round((cur / tot) * 100) });
     browser.runtime.sendMessage({
       type: "SEGMENT_GROUP_PROGRESS", url: trackUrl, current: cur, total: tot, phase,
     }).catch(() => {});
@@ -60,6 +56,12 @@ async function downloadSegmentGroup({ groupKey, tabId }) {
   } catch (err) {
     return { ok: false, error: err.message };
   }
+
+  // init が無く、断片の中身が MPEG-TS なら生の TS 断片群（結合するだけで有効な .ts になる）。
+  // companion 未接続時はこのまま保存するため、拡張子/MIMEも .ts にする
+  // （.mp4 と偽ると多くのプレイヤーで再生できない）。拡張子は偽装されうる（video0.jpeg 等）
+  // ので中身で判定する。
+  const isTs = !init && sniffMediaMime(new Uint8Array(buffers[0])) === "video/mp2t";
 
   const totalBytes = buffers.reduce((s, b) => s + (b?.byteLength ?? 0), 0);
   const combined   = new Uint8Array(totalBytes);

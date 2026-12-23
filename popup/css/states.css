@@ -1,22 +1,26 @@
 /* popup/css/states.css — MimicVault: 空状態メッセージ */
 
-/* ─── 空状態 ───────────────────────────────────────────── */
 .state-message {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 20px 24px;
+  gap: 6px;
+  padding: 32px 24px;
   text-align: center;
 }
 
-.state-icon {
-  font-size: 30px;
-  color: var(--border);
-  margin-bottom: 10px;
+.state-message p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.state-message p { color: var(--text-sub); line-height: 1.6; }
-.state-hint { font-size: 11px; margin-top: 4px; }
-
+.state-message .state-hint,
+.state-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-sub);
+  line-height: 1.6;
+}

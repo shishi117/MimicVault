@@ -37,7 +37,8 @@ async function startDashTrackDownload(item, rep, trackType, btn) {
       mpdDuration,
       trackType,
       pageURL:     item.pageURL ?? "",
-      tabId:       currentTabId, // ファイル名に動画タイトルを使うため
+      tabId:       item.tabId, // ファイル名に動画タイトルを使うため
+      item,                    // DL状況を全タブで共有・保持するため（background の dlStatusStore）
     });
   } catch (err) {
     result = { ok: false, error: err.message };
@@ -72,8 +73,8 @@ function updateDashDownloadButton(key) {
  * DASH ダウンロード状態に応じてボタンのテキスト・クラスを更新する。
  *
  * fetching : "x / y" または "…"（disabled）
- * complete : "✓ 完了"（disabled）
- * error    : "✗ エラー種別"（再クリック可能）
+ * complete : "完了"（disabled）
+ * error    : "エラー種別"（再クリック可能）
  *
  * @param {HTMLButtonElement} btn
  * @param {object|undefined}  dds - dashDownloadStates の値
@@ -83,7 +84,7 @@ function applyDashDownloadButtonState(btn, dds) {
 
   if (!dds) {
     // 未着手 — disabled 状態（segInfo なし）はそのまま維持
-    if (!btn.disabled) btn.textContent = "↓ DL";
+    if (!btn.disabled) btn.textContent = "DL";
     return;
   }
 
@@ -99,20 +100,20 @@ function applyDashDownloadButtonState(btn, dds) {
     case "complete":
       btn.classList.add("dl-btn--complete");
       btn.disabled    = true;
-      btn.textContent = "✓ 完了";
+      btn.textContent = "完了";
       break;
 
     case "error": {
       const msg = dashDownloadErrorMessage(dds.error);
       btn.classList.add("dl-btn--error");
       btn.disabled    = false;
-      btn.textContent = `✗ ${msg}`;
+      btn.textContent = msg;
       btn.title       = msg;
       break;
     }
 
     default:
-      if (!btn.disabled) btn.textContent = "↓ DL";
+      if (!btn.disabled) btn.textContent = "DL";
   }
 }
 
