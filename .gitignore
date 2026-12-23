@@ -1,5 +1,7 @@
 node_modules/
 web-ext-artifacts/
 */*.exe
+companion/ffmpeg
+companion/mimic-vault-bin
 storybook-static/
 *storybook.log

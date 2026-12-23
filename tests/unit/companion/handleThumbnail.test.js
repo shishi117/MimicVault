@@ -1,13 +1,15 @@
 // tests/unit/companion/handleThumbnail.test.js — MimicVault
 // handleThumbnail の自己チェック。実行: npx vitest run tests/unit/companion/handleThumbnail.test.js
-// 切り出しのテストは FFmpeg が PATH に無い環境では skip する。
+// 切り出しのテストは、companion が使う同梱 ffmpeg（companion/ffmpeg）が無い環境では skip する
+// （companion は PATH 上の ffmpeg を使わないため、テストも同じ ffmpeg で行う）。
 "use strict";
 
 const assert = require("assert");
 const { spawnSync } = require("child_process");
 const handleThumbnail = require("../../../companion/lib/handleThumbnail");
+const { FFMPEG } = require("../../../companion/lib/ffmpeg");
 
-const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
+const hasFfmpeg = spawnSync(FFMPEG, ["-version"]).status === 0;
 
 /** handleThumbnail が stdout に書く Native Messaging フレームを横取りして応答を返す */
 async function call(msg) {
@@ -24,7 +26,7 @@ test("handleThumbnail: http(s) 以外の URL は拒否する（ローカルフ�
 });
 
 test.skipIf(!hasFfmpeg)("handleThumbnail: MPEG-TS の断片から 160x90 の JPEG を返す", async () => {
-  const ts = spawnSync("ffmpeg", [
+  const ts = spawnSync(FFMPEG, [
     "-hide_banner", "-loglevel", "error",
     "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=25:duration=2",
     "-c:v", "libx264", "-f", "mpegts", "pipe:1",

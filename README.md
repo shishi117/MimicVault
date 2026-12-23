@@ -95,20 +95,37 @@ npm run storybook   # http://localhost:6006
 - `npm run build-storybook` で静的サイト（`storybook-static/`）を出力できます。
 
 ### 永続インストール（enterprise policy で自動追加）
-`web-ext build` した XPI を、Firefox の `policies.json`（`ExtensionSettings` →
+`web-ext build` した XPI を、Firefox の enterprise policy（`ExtensionSettings` →
 `force_installed`）で永続的に自動追加します。プライベートウィンドウ許可も同時に配布されます。
+Windows / Linux は `policies.json`、macOS はユーザー単位の plist（`defaults`）でポリシーを配ります。
 
 ```bash
-# macOS / Linux
-./deploy/install-policy.sh [<Firefox>/distribution]
+# macOS（引数は Firefox.app。省略時は自動検出）
+./deploy/install-policy.sh ["<Firefox.app>"]
+
+# Linux（引数は policies ディレクトリ。省略時は /etc/firefox/policies）
+./deploy/install-policy.sh [<policies ディレクトリ>]
 
 # Windows（拡張機能のみ。前提ツール導入や companion アプリも含めて一括で行う場合は
 # scripts\install.bat を使用。詳細な手順は docs/初期設定手順.md 参照）
 scripts\firefox-policy-install.bat ["<Firefox>\distribution"]
 ```
+
+拡張機能のみでなく前提ツール導入や companion アプリも含めて一括で行う場合は、macOS / Linux では
+`./scripts/install.sh` を使用してください（詳細な手順は docs/初期設定手順.md 参照）。
+
 配置後 Firefox を再起動すると、`about:addons` に「企業ポリシーにより追加」として常駐します
 （`about:policies` で確認可能）。ポリシーの雛形は `deploy/policies.json`。
-アンインストールする場合は `scripts\uninstall.bat` を実行してください（companion のホスト登録も含めて削除）。
+
+アンインストールする場合は次を実行してください（companion のホスト登録も含めて削除）。
+
+```bash
+# macOS / Linux
+./scripts/uninstall.sh
+
+# Windows
+scripts\uninstall.bat
+```
 
 ## プライベートモード
 `webRequest` でメディアを検出する都合上、プライベートウィンドウでは拡張の許可が必要です。
