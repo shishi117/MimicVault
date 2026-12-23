@@ -12,7 +12,7 @@
 # Usage: policy-write-help.sh <PoliciesDir>
 DIR="${1:-}"
 
-echo "[ERROR] 「$DIR」に書き込めませんでした。次の方法で解決してから再実行してください。"
+echo "[ERROR] 「${DIR}」に書き込めませんでした。次の方法で解決してから再実行してください。"
 echo ""
 echo "  ■ エラーに「Permission denied」と出ている場合（書き込み権限が無い）"
 echo "    次の2行でフォルダを作り、自分のユーザーに書き込み権限を渡してください（管理者パスワードを聞かれます）。"

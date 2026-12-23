@@ -39,10 +39,10 @@ echo "[0/4] ffmpeg の有無を確認中..."
 if [[ -f "$DEST" ]]; then
   # 旧版（evermeet.cx の Intel 版）が残っている Apple Silicon 機では取り直す
   if file -b "$DEST" | grep -q "$CPU"; then
-    echo "既に「$DEST」($CPU) が存在するため、取得をスキップします。"
+    echo "既に「${DEST}」($CPU) が存在するため、取得をスキップします。"
     exit 0
   fi
-  echo "既存の「$DEST」は $CPU 向けではないため、取り直します。"
+  echo "既存の「${DEST}」は $CPU 向けではないため、取り直します。"
   rm -f "$DEST"
 fi
 
@@ -54,7 +54,7 @@ mkdir -p "$EXTRACT_DIR"
 
 fail() {
   echo "[ERROR] $1"
-  echo "        手動で $CPU 向けの ffmpeg を入手し「$DEST」に置いてから、再度実行してください。"
+  echo "        手動で $CPU 向けの ffmpeg を入手し「${DEST}」に置いてから、再度実行してください。"
   exit 1
 }
 
@@ -78,4 +78,4 @@ if ! "$DEST" -version >/dev/null 2>&1; then
 fi
 
 echo ""
-echo "「$DEST」に配置しました ($CPU)。"
+echo "「${DEST}」に配置しました ($CPU)。"

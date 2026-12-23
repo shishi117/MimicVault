@@ -57,7 +57,7 @@ else
         echo "[WARN] Firefox インストール先を自動検出できませんでした。既定パスにフォールバックします。"
       fi
       ;;
-    *) echo "[ERROR] 対応していない OS: $OS（第1引数で policies ディレクトリを指定してください）"; exit 1 ;;
+    *) echo "[ERROR] 対応していない OS: ${OS}（第1引数で policies ディレクトリを指定してください）"; exit 1 ;;
   esac
   echo "[i] policies 配置先を自動選択: $POLICIES_DIR"
   echo "    別の Firefox を使う場合は第1引数でディレクトリを指定してください。"
