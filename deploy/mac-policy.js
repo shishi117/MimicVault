@@ -58,7 +58,17 @@ function defaultsStore(domain) {
       try {
         const file = path.join(tmp, "domain.plist");
         run(["export", domain, file]);
-        return JSON.parse(execFileSync("plutil", ["-extract", key, "json", "-o", "-", file], { encoding: "utf8" }));
+        const extract = (fmt) => execFileSync("plutil", ["-extract", key, fmt, "-o", "-", file], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+        try {
+          return JSON.parse(extract("json"));
+        } catch (_) {
+          // plutil の json は最上位が dict / array の値しか出力できず、真偽値（EnterprisePoliciesEnabled 等）は
+          // "Invalid object in plist for JSON format" で失敗するため、単一の値は raw で読む（macOS 12 以降）。
+          // dict 内に日付などがあって json にできない場合は raw も失敗し、例外のまま止まる。
+          // ponytail: 文字列の "true"/"false" も真偽値として扱い、数値は文字列のまま返す（今読む単一の値は真偽値だけのため）
+          const raw = extract("raw").replace(/\n$/, "");
+          return raw === "true" ? true : raw === "false" ? false : raw;
+        }
       } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
       }
